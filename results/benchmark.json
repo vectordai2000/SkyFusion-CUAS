@@ -1,0 +1,4080 @@
+{
+  "meta": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "seed_count": 30,
+    "scenario": "raid",
+    "horizon_s": 48.0,
+    "python": "3.12.7",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "definitions": {
+      "tracking": "open-loop, no engagement, all tracks (tentative + confirmed) evaluated",
+      "system": "closed-loop, confirmed tracks, abstract effector scheduling",
+      "ci": "mean +/- 1.96 * std / sqrt(n) over seeds"
+    }
+  },
+  "variants": [
+    {
+      "key": "full",
+      "label": "全融合（默认）",
+      "sensors": [
+        "radar",
+        "rf",
+        "eo"
+      ],
+      "adaptive_q": true,
+      "use_rf_state": true
+    },
+    {
+      "key": "radar_only",
+      "label": "仅雷达",
+      "sensors": [
+        "radar"
+      ],
+      "adaptive_q": true,
+      "use_rf_state": true
+    },
+    {
+      "key": "radar_rf",
+      "label": "雷达 + 射频",
+      "sensors": [
+        "radar",
+        "rf"
+      ],
+      "adaptive_q": true,
+      "use_rf_state": true
+    },
+    {
+      "key": "radar_eo",
+      "label": "雷达 + 光电",
+      "sensors": [
+        "radar",
+        "eo"
+      ],
+      "adaptive_q": true,
+      "use_rf_state": true
+    },
+    {
+      "key": "rf_evidence",
+      "label": "RF 仅证据级",
+      "sensors": [
+        "radar",
+        "rf",
+        "eo"
+      ],
+      "adaptive_q": true,
+      "use_rf_state": false
+    },
+    {
+      "key": "fixed_q",
+      "label": "固定过程噪声",
+      "sensors": [
+        "radar",
+        "rf",
+        "eo"
+      ],
+      "adaptive_q": false,
+      "use_rf_state": true
+    }
+  ],
+  "tracking": {
+    "summary": {
+      "full": {
+        "position_rmse_m": {
+          "mean": 8.151253672654178,
+          "half_width_95": 0.34263931985739604,
+          "std": 0.9575065539496103,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean": 4.052795639345096,
+          "half_width_95": 0.17117401645094255,
+          "std": 0.4783462758619471,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean": 95.83790341422005,
+          "half_width_95": 0.5075418818948393,
+          "std": 1.4183272326144203,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.305842256769678,
+          "half_width_95": 0.1417791167037581,
+          "std": 0.3962021449071725,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 100.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "radar_only": {
+        "position_rmse_m": {
+          "mean": 8.809978716189741,
+          "half_width_95": 0.3788774712880245,
+          "std": 1.058774171198811,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean": 4.117535687135362,
+          "half_width_95": 0.154007794309899,
+          "std": 0.4303752192609564,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean": 95.83007868808545,
+          "half_width_95": 0.5079026500337659,
+          "std": 1.4193354002048244,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 5.405842256769678,
+          "half_width_95": 0.17241750594263225,
+          "std": 0.481821210783473,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": null,
+          "half_width_95": null,
+          "std": null,
+          "n": 0
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "radar_rf": {
+        "position_rmse_m": {
+          "mean": 8.607270620780673,
+          "half_width_95": 0.3238313016300896,
+          "std": 0.90494749351561,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean": 4.078276682005154,
+          "half_width_95": 0.1669724084596915,
+          "std": 0.466604870379283,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean": 95.83790341422005,
+          "half_width_95": 0.5075418818948393,
+          "std": 1.4183272326144203,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.305842256769678,
+          "half_width_95": 0.1417791167037581,
+          "std": 0.3962021449071725,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": null,
+          "half_width_95": null,
+          "std": null,
+          "n": 0
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "radar_eo": {
+        "position_rmse_m": {
+          "mean": 8.400430361211553,
+          "half_width_95": 0.41092871776221895,
+          "std": 1.148341470637965,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean": 4.096850046962092,
+          "half_width_95": 0.1561288700622115,
+          "std": 0.43630257148401147,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean": 95.80676866477543,
+          "half_width_95": 0.510110094046173,
+          "std": 1.4255041087763813,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 5.405842256769678,
+          "half_width_95": 0.17241750594263225,
+          "std": 0.481821210783473,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 98.19036736957017,
+          "half_width_95": 2.5254771446330624,
+          "std": 7.057453064179925,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "rf_evidence": {
+        "position_rmse_m": {
+          "mean": 8.34285381056306,
+          "half_width_95": 0.4131007176210708,
+          "std": 1.1544111304215936,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean": 4.084742453015005,
+          "half_width_95": 0.15868884356434304,
+          "std": 0.4434564247173428,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean": 95.83007868808545,
+          "half_width_95": 0.5079026500337659,
+          "std": 1.4193354002048244,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.305842256769678,
+          "half_width_95": 0.1417791167037581,
+          "std": 0.3962021449071725,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 100.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.03333333333333333,
+          "half_width_95": 0.06533333333333333,
+          "std": 0.18257418583505533,
+          "n": 30
+        }
+      },
+      "fixed_q": {
+        "position_rmse_m": {
+          "mean": 8.51720455658397,
+          "half_width_95": 0.3213583042689059,
+          "std": 0.8980366953555534,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean": 4.202417425656859,
+          "half_width_95": 0.15204849826008932,
+          "std": 0.4248999608767139,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean": 95.83790341422005,
+          "half_width_95": 0.5075418818948393,
+          "std": 1.4183272326144203,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.305842256769678,
+          "half_width_95": 0.1417791167037581,
+          "std": 0.3962021449071725,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 100.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      }
+    },
+    "raw": {
+      "full": [
+        {
+          "position_rmse_m": 8.760223512018236,
+          "velocity_rmse_mps": 3.82463458349293,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.188226794475084,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.551977369871195,
+          "velocity_rmse_mps": 3.257057047967173,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.418855464229829,
+          "velocity_rmse_mps": 4.273492120571902,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.217503503556824,
+          "velocity_rmse_mps": 4.358233712246862,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.231264549412883,
+          "velocity_rmse_mps": 4.667366704282985,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.11154553824262,
+          "velocity_rmse_mps": 4.035278290510207,
+          "track_continuity_pct": 96.02803738317758,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.618674767821439,
+          "velocity_rmse_mps": 4.040155559107565,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.0357676624484675,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.795720989282334,
+          "velocity_rmse_mps": 4.485574946441551,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 3.5212872498039913,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.5712747946239904,
+          "velocity_rmse_mps": 3.4645519408168624,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.505481284809808,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.154741647014223,
+          "velocity_rmse_mps": 4.427140668146987,
+          "track_continuity_pct": 95.76470588235294,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.686913657369303,
+          "velocity_rmse_mps": 4.493524321893541,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.079030364624445,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.889446833360852,
+          "velocity_rmse_mps": 5.472183891118942,
+          "track_continuity_pct": 95.77464788732394,
+          "mean_confirmation_delay_uav_s": 3.53007924068114,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.17546644110934,
+          "velocity_rmse_mps": 3.5181680890751488,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.6819846035517187,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.499307251453617,
+          "velocity_rmse_mps": 4.3588783818926995,
+          "track_continuity_pct": 96.96261682242991,
+          "mean_confirmation_delay_uav_s": 3.0028278569995845,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.977319353178874,
+          "velocity_rmse_mps": 4.483509481246907,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.5992435667180573,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.2587081946208585,
+          "velocity_rmse_mps": 4.315685500350608,
+          "track_continuity_pct": 97.41784037558685,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.678023330296599,
+          "velocity_rmse_mps": 3.408704082387819,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.970520852692991,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.312934632523554,
+          "velocity_rmse_mps": 4.13277629377706,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.584548932072481,
+          "velocity_rmse_mps": 3.632023653470051,
+          "track_continuity_pct": 96.0093896713615,
+          "mean_confirmation_delay_uav_s": 2.601288445027462,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.97688176341583,
+          "velocity_rmse_mps": 3.8340347840886295,
+          "track_continuity_pct": 95.07042253521126,
+          "mean_confirmation_delay_uav_s": 2.8103072290669333,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.482899649476293,
+          "velocity_rmse_mps": 3.514262410940024,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.8972993774134372,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.652484552338557,
+          "velocity_rmse_mps": 4.310119562905664,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.5069881149316395,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.9227762215437245,
+          "velocity_rmse_mps": 3.839462596156287,
+          "track_continuity_pct": 96.70588235294117,
+          "mean_confirmation_delay_uav_s": 3.440970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.708938949342063,
+          "velocity_rmse_mps": 3.440498968285661,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.899672639682995,
+          "velocity_rmse_mps": 4.400835510920092,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.659928997379368,
+          "velocity_rmse_mps": 4.032258375860381,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.9396371328274675,
+          "velocity_rmse_mps": 3.5148475676760915,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5328705693595404,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.604446054546782,
+          "velocity_rmse_mps": 3.7934334496522424,
+          "track_continuity_pct": 95.8041958041958,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.002995469576597,
+          "velocity_rmse_mps": 4.155029267826477,
+          "track_continuity_pct": 96.25292740046838,
+          "mean_confirmation_delay_uav_s": 2.9746478627225383,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.192497987436614,
+          "velocity_rmse_mps": 4.1001474172435195,
+          "track_continuity_pct": 92.50585480093677,
+          "mean_confirmation_delay_uav_s": 4.200374128774341,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        }
+      ],
+      "radar_only": [
+        {
+          "position_rmse_m": 9.141493179758235,
+          "velocity_rmse_mps": 3.918153534517808,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 5.688226794475084,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.263752280207237,
+          "velocity_rmse_mps": 3.365660784057979,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 5.422949136278495,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 11.29024078968362,
+          "velocity_rmse_mps": 4.770860229138485,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 6.1093465441749535,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.202068210793653,
+          "velocity_rmse_mps": 4.516112889051029,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 5.40284534213368,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.482843367325431,
+          "velocity_rmse_mps": 4.691320354980032,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 5.600149815432234,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.85827938458074,
+          "velocity_rmse_mps": 4.1619480676345315,
+          "track_continuity_pct": 96.02803738317758,
+          "mean_confirmation_delay_uav_s": 5.023705041610826,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.980849005537387,
+          "velocity_rmse_mps": 4.010168164986012,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.9107676624484675,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.45358094326867,
+          "velocity_rmse_mps": 4.634299346442617,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 6.021287249803992,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.184994314730046,
+          "velocity_rmse_mps": 3.6490422606080597,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 5.505481284809807,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.94907907795081,
+          "velocity_rmse_mps": 4.491206391948634,
+          "track_continuity_pct": 95.76470588235294,
+          "mean_confirmation_delay_uav_s": 5.404531241647947,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.048733989927966,
+          "velocity_rmse_mps": 4.416187173248042,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 5.454030364624445,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.054550759120973,
+          "velocity_rmse_mps": 4.5337293758704345,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 5.53007924068114,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.193419123299803,
+          "velocity_rmse_mps": 3.7031149005262445,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 6.056984603551719,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.04367625825241,
+          "velocity_rmse_mps": 4.434706863380344,
+          "track_continuity_pct": 96.96261682242991,
+          "mean_confirmation_delay_uav_s": 5.002827856999584,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.397187123451584,
+          "velocity_rmse_mps": 4.780177135364187,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 5.974243566718057,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.823071807666374,
+          "velocity_rmse_mps": 4.469320164940502,
+          "track_continuity_pct": 97.41784037558685,
+          "mean_confirmation_delay_uav_s": 4.951382877801906,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.464445766638445,
+          "velocity_rmse_mps": 3.512511910238267,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 4.8455208526929905,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.627330363170286,
+          "velocity_rmse_mps": 4.2395767515680545,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 5.5664394040809615,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.329582413874558,
+          "velocity_rmse_mps": 3.7667915260002283,
+          "track_continuity_pct": 96.0093896713615,
+          "mean_confirmation_delay_uav_s": 4.601288445027461,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 11.50383050478619,
+          "velocity_rmse_mps": 3.9075333641199803,
+          "track_continuity_pct": 95.07042253521126,
+          "mean_confirmation_delay_uav_s": 4.560307229066933,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.8649036429232195,
+          "velocity_rmse_mps": 3.530135274475061,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 4.897299377413438,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.778457519577712,
+          "velocity_rmse_mps": 4.636747262923464,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 5.506988114931639,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.445232547942531,
+          "velocity_rmse_mps": 3.7319362333394053,
+          "track_continuity_pct": 96.70588235294117,
+          "mean_confirmation_delay_uav_s": 5.940970568236654,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.20360765281674,
+          "velocity_rmse_mps": 3.4950992772718403,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 5.613411793575579,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.99375927698996,
+          "velocity_rmse_mps": 4.150755662078403,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.996784550049239,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.48341560549834,
+          "velocity_rmse_mps": 4.028761529002837,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 4.892632185390395,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.344298692528531,
+          "velocity_rmse_mps": 3.5269726900472014,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 5.53287056935954,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.882882674136578,
+          "velocity_rmse_mps": 3.9613208565534435,
+          "track_continuity_pct": 95.8041958041958,
+          "mean_confirmation_delay_uav_s": 5.111893998576294,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.894414909883303,
+          "velocity_rmse_mps": 4.257501820698038,
+          "track_continuity_pct": 96.25292740046838,
+          "mean_confirmation_delay_uav_s": 5.47464786272254,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.115380299370951,
+          "velocity_rmse_mps": 4.234418819049698,
+          "track_continuity_pct": 92.50585480093677,
+          "mean_confirmation_delay_uav_s": 6.575374128774341,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        }
+      ],
+      "radar_rf": [
+        {
+          "position_rmse_m": 9.13442579674378,
+          "velocity_rmse_mps": 3.867151957143412,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.188226794475084,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.004847130101769,
+          "velocity_rmse_mps": 3.310154035402438,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.942271493746148,
+          "velocity_rmse_mps": 4.291234392765914,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.575517349762043,
+          "velocity_rmse_mps": 4.356891896031279,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.62176207168622,
+          "velocity_rmse_mps": 4.707949044551618,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.91103286209233,
+          "velocity_rmse_mps": 4.103025861231022,
+          "track_continuity_pct": 96.02803738317758,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.155255543658553,
+          "velocity_rmse_mps": 4.078341801699587,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.0357676624484675,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.08976740512694,
+          "velocity_rmse_mps": 4.492040285898732,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 3.5212872498039913,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.037965483450371,
+          "velocity_rmse_mps": 3.5262439657522404,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.505481284809808,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.727017311394889,
+          "velocity_rmse_mps": 4.45984315213851,
+          "track_continuity_pct": 95.76470588235294,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.03383926738282,
+          "velocity_rmse_mps": 4.504014760293113,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.079030364624445,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.405896403007064,
+          "velocity_rmse_mps": 5.52160148078963,
+          "track_continuity_pct": 95.77464788732394,
+          "mean_confirmation_delay_uav_s": 3.53007924068114,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.645773549230576,
+          "velocity_rmse_mps": 3.580478187615747,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.6819846035517187,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.991402267559717,
+          "velocity_rmse_mps": 4.390413002583875,
+          "track_continuity_pct": 96.96261682242991,
+          "mean_confirmation_delay_uav_s": 3.0028278569995845,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.206167008751416,
+          "velocity_rmse_mps": 4.475824305949595,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.5992435667180573,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.611393456245614,
+          "velocity_rmse_mps": 4.3424823436166164,
+          "track_continuity_pct": 97.41784037558685,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.250827892406542,
+          "velocity_rmse_mps": 3.480041286191717,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.970520852692991,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.808265131053066,
+          "velocity_rmse_mps": 4.160869749580423,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.959320002518004,
+          "velocity_rmse_mps": 3.6263221819202385,
+          "track_continuity_pct": 96.0093896713615,
+          "mean_confirmation_delay_uav_s": 2.601288445027462,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 11.40503405551634,
+          "velocity_rmse_mps": 3.867397879323496,
+          "track_continuity_pct": 95.07042253521126,
+          "mean_confirmation_delay_uav_s": 2.8103072290669333,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.904725526047099,
+          "velocity_rmse_mps": 3.5691299663993705,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.8972993774134372,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.976248198728362,
+          "velocity_rmse_mps": 4.35440914550385,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.5069881149316395,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.62586606082542,
+          "velocity_rmse_mps": 3.90724337574259,
+          "track_continuity_pct": 96.70588235294117,
+          "mean_confirmation_delay_uav_s": 3.440970568236654,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.21628788639989,
+          "velocity_rmse_mps": 3.444922143173416,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.725716108447132,
+          "velocity_rmse_mps": 4.10668871355326,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.115539568450902,
+          "velocity_rmse_mps": 4.068029482963849,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.677551132427486,
+          "velocity_rmse_mps": 3.5889681236179247,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5328705693595404,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.975504275652195,
+          "velocity_rmse_mps": 3.826847886372306,
+          "track_continuity_pct": 95.8041958041958,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.729687738325834,
+          "velocity_rmse_mps": 4.1860832980780796,
+          "track_continuity_pct": 96.25292740046838,
+          "mean_confirmation_delay_uav_s": 2.9746478627225383,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.75321064668168,
+          "velocity_rmse_mps": 4.15365675427078,
+          "track_continuity_pct": 92.50585480093677,
+          "mean_confirmation_delay_uav_s": 4.200374128774341,
+          "classification_accuracy_after_eo_pct": null,
+          "false_track_ids": 0
+        }
+      ],
+      "radar_eo": [
+        {
+          "position_rmse_m": 8.878972070179634,
+          "velocity_rmse_mps": 3.9310343977316715,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 5.688226794475084,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.971286294161457,
+          "velocity_rmse_mps": 3.342860494743741,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 5.422949136278495,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.980266268370105,
+          "velocity_rmse_mps": 4.776883781347992,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 6.1093465441749535,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.842055867362097,
+          "velocity_rmse_mps": 4.507439531386161,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 5.40284534213368,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.133818544830886,
+          "velocity_rmse_mps": 4.672434914475166,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 5.600149815432234,
+          "classification_accuracy_after_eo_pct": 99.48979591836735,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.156641642041595,
+          "velocity_rmse_mps": 4.111715947899357,
+          "track_continuity_pct": 96.02803738317758,
+          "mean_confirmation_delay_uav_s": 5.023705041610826,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.363613814636311,
+          "velocity_rmse_mps": 3.9658153561510963,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.9107676624484675,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.211308262067101,
+          "velocity_rmse_mps": 4.599340898681945,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 6.021287249803992,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.911029535029807,
+          "velocity_rmse_mps": 3.62569700771956,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 5.505481284809807,
+          "classification_accuracy_after_eo_pct": 99.47916666666667,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.41636462916076,
+          "velocity_rmse_mps": 4.462423082407214,
+          "track_continuity_pct": 95.76470588235294,
+          "mean_confirmation_delay_uav_s": 5.404531241647947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.845894610400707,
+          "velocity_rmse_mps": 4.403440773274574,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 5.454030364624445,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.522637104150764,
+          "velocity_rmse_mps": 4.412276384244231,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 5.53007924068114,
+          "classification_accuracy_after_eo_pct": 85.41666666666667,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.775944960878537,
+          "velocity_rmse_mps": 3.654375836045293,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 6.056984603551719,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.464170688615651,
+          "velocity_rmse_mps": 4.3893264070125415,
+          "track_continuity_pct": 96.96261682242991,
+          "mean_confirmation_delay_uav_s": 5.002827856999584,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.149634773931375,
+          "velocity_rmse_mps": 4.739430312984502,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 5.974243566718057,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.588482464503924,
+          "velocity_rmse_mps": 4.451355039748987,
+          "track_continuity_pct": 97.41784037558685,
+          "mean_confirmation_delay_uav_s": 4.951382877801906,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.809441884174194,
+          "velocity_rmse_mps": 3.445638372427273,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 4.8455208526929905,
+          "classification_accuracy_after_eo_pct": 99.47643979057591,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.033183056537196,
+          "velocity_rmse_mps": 4.19291639630335,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 5.5664394040809615,
+          "classification_accuracy_after_eo_pct": 99.48453608247422,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.129165554229193,
+          "velocity_rmse_mps": 3.8124952702458343,
+          "track_continuity_pct": 96.0093896713615,
+          "mean_confirmation_delay_uav_s": 4.601288445027461,
+          "classification_accuracy_after_eo_pct": 99.48453608247422,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 11.348483402327044,
+          "velocity_rmse_mps": 3.8811233391090996,
+          "track_continuity_pct": 95.07042253521126,
+          "mean_confirmation_delay_uav_s": 4.560307229066933,
+          "classification_accuracy_after_eo_pct": 99.32432432432432,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.421193090101141,
+          "velocity_rmse_mps": 3.4960105804092865,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 4.897299377413438,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.505019435290405,
+          "velocity_rmse_mps": 4.630982016204694,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 5.506988114931639,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.038516076049529,
+          "velocity_rmse_mps": 3.6828928868276822,
+          "track_continuity_pct": 96.70588235294117,
+          "mean_confirmation_delay_uav_s": 5.940970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.639062479973739,
+          "velocity_rmse_mps": 3.466750848083023,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 5.613411793575579,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.899726166417668,
+          "velocity_rmse_mps": 4.40738363905609,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.996784550049239,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.945421992758574,
+          "velocity_rmse_mps": 4.008353685419159,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 4.892632185390395,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.739479316445761,
+          "velocity_rmse_mps": 3.4688418542625183,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 5.53287056935954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.395643717265012,
+          "velocity_rmse_mps": 3.944717804249359,
+          "track_continuity_pct": 95.1048951048951,
+          "mean_confirmation_delay_uav_s": 5.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.264708802243767,
+          "velocity_rmse_mps": 4.215693462936637,
+          "track_continuity_pct": 96.25292740046838,
+          "mean_confirmation_delay_uav_s": 5.47464786272254,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.631744332212637,
+          "velocity_rmse_mps": 4.20585108747471,
+          "track_continuity_pct": 92.50585480093677,
+          "mean_confirmation_delay_uav_s": 6.575374128774341,
+          "classification_accuracy_after_eo_pct": 63.55555555555556,
+          "false_track_ids": 0
+        }
+      ],
+      "rf_evidence": [
+        {
+          "position_rmse_m": 8.787686992921394,
+          "velocity_rmse_mps": 3.8804838472334984,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.188226794475084,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.739303926910361,
+          "velocity_rmse_mps": 3.306728126767537,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.863615071723103,
+          "velocity_rmse_mps": 4.733645806739012,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.888983442126314,
+          "velocity_rmse_mps": 4.515711367072713,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.07671523036539,
+          "velocity_rmse_mps": 4.657230474169732,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.082894402666872,
+          "velocity_rmse_mps": 4.096943451072293,
+          "track_continuity_pct": 96.02803738317758,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.4554613452036955,
+          "velocity_rmse_mps": 3.9725162356097634,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.0357676624484675,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.19528272565824,
+          "velocity_rmse_mps": 4.620558264380978,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 3.5212872498039913,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.808137272689232,
+          "velocity_rmse_mps": 3.598837438947413,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.505481284809808,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.242186709199716,
+          "velocity_rmse_mps": 4.456372039902161,
+          "track_continuity_pct": 95.76470588235294,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.721006888055942,
+          "velocity_rmse_mps": 4.380785085195702,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.079030364624445,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.427429531253907,
+          "velocity_rmse_mps": 4.470979238136998,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 3.53007924068114,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.696229456462055,
+          "velocity_rmse_mps": 3.645152348571024,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.6819846035517187,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.529098074127321,
+          "velocity_rmse_mps": 4.406241306628572,
+          "track_continuity_pct": 96.96261682242991,
+          "mean_confirmation_delay_uav_s": 3.0028278569995845,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.1969333033713,
+          "velocity_rmse_mps": 4.759690332571068,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.5992435667180573,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.471538870128136,
+          "velocity_rmse_mps": 4.446158917703163,
+          "track_continuity_pct": 97.41784037558685,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.7432695374447675,
+          "velocity_rmse_mps": 3.438949733055113,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.970520852692991,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.039560614938916,
+          "velocity_rmse_mps": 4.176280458353168,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.001339353585532,
+          "velocity_rmse_mps": 3.7816046748450565,
+          "track_continuity_pct": 96.0093896713615,
+          "mean_confirmation_delay_uav_s": 2.601288445027462,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 11.180152701337464,
+          "velocity_rmse_mps": 3.885437108660891,
+          "track_continuity_pct": 95.07042253521126,
+          "mean_confirmation_delay_uav_s": 2.8103072290669333,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.376297258699312,
+          "velocity_rmse_mps": 3.467265602457256,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.8972993774134372,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.441823465149378,
+          "velocity_rmse_mps": 4.5882814473298055,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.5069881149316395,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.739969165682114,
+          "velocity_rmse_mps": 3.6612402200664755,
+          "track_continuity_pct": 96.70588235294117,
+          "mean_confirmation_delay_uav_s": 3.440970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 1
+        },
+        {
+          "position_rmse_m": 7.738694780164866,
+          "velocity_rmse_mps": 3.497847275336982,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.129881174780826,
+          "velocity_rmse_mps": 4.426278707014184,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.903991959963158,
+          "velocity_rmse_mps": 3.9816823190306883,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.597686477731014,
+          "velocity_rmse_mps": 3.454429723669697,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5328705693595404,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.388588568462646,
+          "velocity_rmse_mps": 3.8392118704238785,
+          "track_continuity_pct": 95.8041958041958,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.219335804524516,
+          "velocity_rmse_mps": 4.226230198785122,
+          "track_continuity_pct": 96.25292740046838,
+          "mean_confirmation_delay_uav_s": 2.9746478627225383,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.602520211564322,
+          "velocity_rmse_mps": 4.169499970720227,
+          "track_continuity_pct": 92.50585480093677,
+          "mean_confirmation_delay_uav_s": 4.200374128774341,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        }
+      ],
+      "fixed_q": [
+        {
+          "position_rmse_m": 9.467220693152193,
+          "velocity_rmse_mps": 4.062885824299844,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.188226794475084,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 6.964470669877993,
+          "velocity_rmse_mps": 3.465302168331724,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.366984894961485,
+          "velocity_rmse_mps": 4.255179226356297,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.54238643210721,
+          "velocity_rmse_mps": 4.492143950328047,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.686797116614724,
+          "velocity_rmse_mps": 4.726337908308128,
+          "track_continuity_pct": 93.22429906542057,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.503495517952533,
+          "velocity_rmse_mps": 4.322248204559217,
+          "track_continuity_pct": 96.02803738317758,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.01551406062228,
+          "velocity_rmse_mps": 4.201670085766968,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 4.0357676624484675,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.94129691896114,
+          "velocity_rmse_mps": 4.539432616895499,
+          "track_continuity_pct": 94.60093896713614,
+          "mean_confirmation_delay_uav_s": 3.5212872498039913,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.695047546543716,
+          "velocity_rmse_mps": 3.6697173907643914,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.505481284809808,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.546933019403053,
+          "velocity_rmse_mps": 4.556253921704252,
+          "track_continuity_pct": 95.76470588235294,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.993822437665953,
+          "velocity_rmse_mps": 4.634669315689653,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.079030364624445,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.28164365780453,
+          "velocity_rmse_mps": 5.533383750630424,
+          "track_continuity_pct": 95.77464788732394,
+          "mean_confirmation_delay_uav_s": 3.53007924068114,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.544991278643769,
+          "velocity_rmse_mps": 3.7141157772279274,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.6819846035517187,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.872239995889309,
+          "velocity_rmse_mps": 4.416431732308865,
+          "track_continuity_pct": 96.96261682242991,
+          "mean_confirmation_delay_uav_s": 3.0028278569995845,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.272326235104865,
+          "velocity_rmse_mps": 4.4922680951546266,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 3.5992435667180573,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.661862501099281,
+          "velocity_rmse_mps": 4.504517018014056,
+          "track_continuity_pct": 97.41784037558685,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.320316350478714,
+          "velocity_rmse_mps": 3.7240560076851277,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.970520852692991,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.542334738808128,
+          "velocity_rmse_mps": 4.2046847480841745,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.894294808226428,
+          "velocity_rmse_mps": 3.8418216722860388,
+          "track_continuity_pct": 96.0093896713615,
+          "mean_confirmation_delay_uav_s": 2.601288445027462,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 10.943551854296778,
+          "velocity_rmse_mps": 4.0076887552077745,
+          "track_continuity_pct": 95.07042253521126,
+          "mean_confirmation_delay_uav_s": 2.8103072290669333,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.085502598071999,
+          "velocity_rmse_mps": 3.7676068692398825,
+          "track_continuity_pct": 96.47887323943662,
+          "mean_confirmation_delay_uav_s": 2.8972993774134372,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.769444944833554,
+          "velocity_rmse_mps": 4.3587033097593775,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.5069881149316395,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.296828405184238,
+          "velocity_rmse_mps": 4.0787187066784565,
+          "track_continuity_pct": 96.70588235294117,
+          "mean_confirmation_delay_uav_s": 3.440970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.183045829977553,
+          "velocity_rmse_mps": 3.6494256831967253,
+          "track_continuity_pct": 95.09345794392523,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.188326609865932,
+          "velocity_rmse_mps": 4.542432811997035,
+          "track_continuity_pct": 98.1264637002342,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.23803466666687,
+          "velocity_rmse_mps": 4.2594948577930145,
+          "track_continuity_pct": 95.53990610328638,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.256198919485836,
+          "velocity_rmse_mps": 3.6805502314517144,
+          "track_continuity_pct": 95.31615925058549,
+          "mean_confirmation_delay_uav_s": 3.5328705693595404,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 9.408171453591207,
+          "velocity_rmse_mps": 4.0227592496797175,
+          "track_continuity_pct": 95.8041958041958,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 7.436329868491968,
+          "velocity_rmse_mps": 4.188481339417551,
+          "track_continuity_pct": 96.25292740046838,
+          "mean_confirmation_delay_uav_s": 2.9746478627225383,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        },
+        {
+          "position_rmse_m": 8.596722673135885,
+          "velocity_rmse_mps": 4.159541540889249,
+          "track_continuity_pct": 92.50585480093677,
+          "mean_confirmation_delay_uav_s": 4.200374128774341,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "false_track_ids": 0
+        }
+      ]
+    }
+  },
+  "system": {
+    "summary": {
+      "full": {
+        "neutralized_uav": {
+          "mean": 3.9,
+          "half_width_95": 0.1091888588481065,
+          "std": 0.3051285766293647,
+          "n": 30
+        },
+        "leaks": {
+          "mean": 0.13333333333333333,
+          "half_width_95": 0.15536662856620997,
+          "std": 0.43417248545530474,
+          "n": 30
+        },
+        "engagements": {
+          "mean": 5.1,
+          "half_width_95": 0.39143637641589873,
+          "std": 1.0938700673013824,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean": 3.9,
+          "half_width_95": 0.1091888588481065,
+          "std": 0.3051285766293647,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.4141755901030115,
+          "half_width_95": 0.1778587086449118,
+          "std": 0.497026667212027,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 98.59991967156002,
+          "half_width_95": 0.9656486792581558,
+          "std": 2.6985079808916477,
+          "n": 30
+        },
+        "position_rmse_m": {
+          "mean": 7.157215609763602,
+          "half_width_95": 0.5942993693284547,
+          "std": 1.66077127802188,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.03333333333333333,
+          "half_width_95": 0.06533333333333333,
+          "std": 0.18257418583505533,
+          "n": 30
+        }
+      },
+      "radar_only": {
+        "neutralized_uav": {
+          "mean": 3.8,
+          "half_width_95": 0.21837771769621298,
+          "std": 0.6102571532587293,
+          "n": 30
+        },
+        "leaks": {
+          "mean": 0.26666666666666666,
+          "half_width_95": 0.22890791871196187,
+          "std": 0.639683829949492,
+          "n": 30
+        },
+        "engagements": {
+          "mean": 9.533333333333333,
+          "half_width_95": 0.3607131293504905,
+          "std": 1.0080138659874616,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean": 3.8,
+          "half_width_95": 0.21837771769621298,
+          "std": 0.6102571532587293,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 5.455842256769679,
+          "half_width_95": 0.1720245143144324,
+          "std": 0.48072299456063755,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": null,
+          "half_width_95": null,
+          "std": null,
+          "n": 0
+        },
+        "position_rmse_m": {
+          "mean": 7.918862576863718,
+          "half_width_95": 0.3553619737965783,
+          "std": 0.9930600465711515,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "radar_rf": {
+        "neutralized_uav": {
+          "mean": 3.966666666666667,
+          "half_width_95": 0.06533333333333333,
+          "std": 0.18257418583505533,
+          "n": 30
+        },
+        "leaks": {
+          "mean": 0.06666666666666667,
+          "half_width_95": 0.09078828894720777,
+          "std": 0.2537081317024625,
+          "n": 30
+        },
+        "engagements": {
+          "mean": 9.633333333333333,
+          "half_width_95": 0.33202954214683594,
+          "std": 0.9278574999588487,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean": 3.966666666666667,
+          "half_width_95": 0.06533333333333333,
+          "std": 0.18257418583505533,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.418342256769678,
+          "half_width_95": 0.16699333057004553,
+          "std": 0.4666633372761785,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": null,
+          "half_width_95": null,
+          "std": null,
+          "n": 0
+        },
+        "position_rmse_m": {
+          "mean": 8.88451232004646,
+          "half_width_95": 0.5048605744216105,
+          "std": 1.4108343112537334,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "radar_eo": {
+        "neutralized_uav": {
+          "mean": 3.8,
+          "half_width_95": 0.218377717696213,
+          "std": 0.6102571532587294,
+          "n": 30
+        },
+        "leaks": {
+          "mean": 0.26666666666666666,
+          "half_width_95": 0.2646910727332419,
+          "std": 0.7396799556440673,
+          "n": 30
+        },
+        "engagements": {
+          "mean": 4.866666666666666,
+          "half_width_95": 0.3607131293504906,
+          "std": 1.0080138659874618,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean": 3.8,
+          "half_width_95": 0.218377717696213,
+          "std": 0.6102571532587294,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 5.476675590103012,
+          "half_width_95": 0.20291015978174604,
+          "std": 0.5670330186706114,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 98.8978661974214,
+          "half_width_95": 0.666509148082033,
+          "std": 1.8625617101432685,
+          "n": 30
+        },
+        "position_rmse_m": {
+          "mean": 5.295133256716765,
+          "half_width_95": 0.3942601219771727,
+          "std": 1.1017610323042641,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.0,
+          "half_width_95": 0.0,
+          "std": 0.0,
+          "n": 30
+        }
+      },
+      "rf_evidence": {
+        "neutralized_uav": {
+          "mean": 3.9,
+          "half_width_95": 0.1091888588481065,
+          "std": 0.3051285766293647,
+          "n": 30
+        },
+        "leaks": {
+          "mean": 0.13333333333333333,
+          "half_width_95": 0.15536662856620997,
+          "std": 0.43417248545530474,
+          "n": 30
+        },
+        "engagements": {
+          "mean": 5.133333333333334,
+          "half_width_95": 0.38441707873279507,
+          "std": 1.0742546199601597,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean": 3.9,
+          "half_width_95": 0.1091888588481065,
+          "std": 0.3051285766293647,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.4141755901030115,
+          "half_width_95": 0.1778587086449118,
+          "std": 0.497026667212027,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 98.50129825056321,
+          "half_width_95": 0.9563102318293342,
+          "std": 2.672411662989394,
+          "n": 30
+        },
+        "position_rmse_m": {
+          "mean": 7.30254762633842,
+          "half_width_95": 0.5276761187342675,
+          "std": 1.4745924147323097,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.03333333333333333,
+          "half_width_95": 0.06533333333333333,
+          "std": 0.18257418583505533,
+          "n": 30
+        }
+      },
+      "fixed_q": {
+        "neutralized_uav": {
+          "mean": 3.9,
+          "half_width_95": 0.1091888588481065,
+          "std": 0.3051285766293647,
+          "n": 30
+        },
+        "leaks": {
+          "mean": 0.13333333333333333,
+          "half_width_95": 0.15536662856620997,
+          "std": 0.43417248545530474,
+          "n": 30
+        },
+        "engagements": {
+          "mean": 5.1,
+          "half_width_95": 0.3914363764158988,
+          "std": 1.0938700673013826,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean": 3.9,
+          "half_width_95": 0.1091888588481065,
+          "std": 0.3051285766293647,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean": 3.4141755901030115,
+          "half_width_95": 0.1778587086449118,
+          "std": 0.497026667212027,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean": 98.76940107248235,
+          "half_width_95": 0.8715010487527753,
+          "std": 2.435412159649513,
+          "n": 30
+        },
+        "position_rmse_m": {
+          "mean": 7.291072541255635,
+          "half_width_95": 0.42493801333017933,
+          "std": 1.1874904869508685,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean": 0.03333333333333333,
+          "half_width_95": 0.06533333333333333,
+          "std": 0.18257418583505533,
+          "n": 30
+        }
+      }
+    },
+    "raw": {
+      "full": [
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.188226794475084,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.140714900811853,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 2,
+          "engagements": 7,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.9778514556286035,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.650617986407521,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 10.458267151075521,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": 97.75280898876404,
+          "position_rmse_m": 6.751461701751661,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": 98.9247311827957,
+          "position_rmse_m": 7.091440959578473,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.535767662448468,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.157408687483374,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0212872498039913,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.718906956206442,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 6,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.005481284809808,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.057395824842719,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 7.009542833033354,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.954030364624445,
+          "classification_accuracy_after_eo_pct": 98.1981981981982,
+          "position_rmse_m": 6.194858901484511,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.03007924068114,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 5.989225303330674,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.431984603551719,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.943837259438277,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.502827856999584,
+          "classification_accuracy_after_eo_pct": 87.62886597938144,
+          "position_rmse_m": 5.932718862556448,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0992435667180573,
+          "classification_accuracy_after_eo_pct": 97.67441860465117,
+          "position_rmse_m": 6.668196215137396,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.135975191743411,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.845520852692991,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.995767372582551,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": 98.83720930232558,
+          "position_rmse_m": 6.046092555038393,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.101288445027462,
+          "classification_accuracy_after_eo_pct": 96.34146341463415,
+          "position_rmse_m": 7.5411609395266765,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0603072290669333,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 9.569136013447949,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.3972993774134372,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.532458638494041,
+          "false_track_ids": 1
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0069881149316395,
+          "classification_accuracy_after_eo_pct": 96.66666666666667,
+          "position_rmse_m": 6.8495820362153985,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.940970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.769223941999843,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.213109102663796,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": 91.83673469387755,
+          "position_rmse_m": 5.245688187937108,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 7,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.115668386539968,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0328705693595404,
+          "classification_accuracy_after_eo_pct": 97.67441860465117,
+          "position_rmse_m": 13.79680654275762,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.48988335559184,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4746478627225383,
+          "classification_accuracy_after_eo_pct": 98.9010989010989,
+          "position_rmse_m": 8.18530013474594,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.70037412877434,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.488170894856702,
+          "false_track_ids": 0
+        }
+      ],
+      "radar_only": [
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.188226794475084,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 6.718591785573922,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.922949136278495,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.813999407514383,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 8,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.1093465441749535,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.286105291401818,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.40284534213368,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.21678601266956,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.100149815432234,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.368186210933687,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 11,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 5.023705041610826,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 10.833354916242302,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.4107676624484675,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.326858126422847,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 8,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.021287249803992,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.9317518499975375,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 1,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.005481284809807,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.028483052824273,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 1,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.904531241647947,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.496684249193508,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.454030364624445,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.889951670183343,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.03007924068114,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.902385071425945,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 8,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.056984603551719,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 6.103033704378702,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.002827856999584,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 6.7510745152747065,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.474243566718057,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.70847480710076,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.451382877801906,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.104976341645239,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.8455208526929905,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.750528519535951,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 8,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.5664394040809615,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 9.73067600543311,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.101288445027461,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.659000169225578,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.560307229066933,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.908260613542712,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 1,
+          "leaks": 3,
+          "engagements": 10,
+          "engagement_successes": 1,
+          "mean_confirmation_delay_uav_s": 4.897299377413438,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.570036274422213,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.006988114931639,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.364810450789859,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.940970568236654,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.924741656842935,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.613411793575579,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 6.8283907851549905,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.996784550049239,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.295040369744925,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 10,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 5.392632185390395,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.259754851108074,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.53287056935954,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.858400426543078,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 10,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 5.611893998576294,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.437739042985637,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.97464786272254,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 6.404544803578324,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.075374128774341,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.0932563242216435,
+          "false_track_ids": 0
+        }
+      ],
+      "radar_rf": [
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 10,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.688226794475084,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.85485092837789,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.163690115963771,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 11.184448390152129,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 11.671761765765519,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 10.318394238297918,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.005376275396941,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.535767662448468,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.901767815717259,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0212872498039913,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.236201046767036,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.005481284809808,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.118099772365783,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.93248255307343,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.954030364624445,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.934709892310227,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.03007924068114,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.130570423108635,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.431984603551719,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.637595673254486,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.002827856999584,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.020439421144129,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0992435667180573,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 10.060614709928782,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 9.043674483981473,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.845520852692991,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.966827921279599,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 8,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.891281584247244,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.101288445027462,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 9.433299130253896,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0603072290669333,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 10.573686841595205,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.3972993774134372,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.171941201831304,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0069881149316395,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.965523477918519,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.940970568236654,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 9.44036628041117,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.576962056126669,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 11,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.654797021146414,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 1,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.206045863301966,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0328705693595404,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 12.187284626956819,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.611893998576294,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 8.233199726229259,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 10,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.5996478627225383,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 11.619069141311465,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 9,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.200374128774341,
+          "classification_accuracy_after_eo_pct": null,
+          "position_rmse_m": 7.4004072231788385,
+          "false_track_ids": 0
+        }
+      ],
+      "radar_eo": [
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.188226794475084,
+          "classification_accuracy_after_eo_pct": 98.82352941176471,
+          "position_rmse_m": 6.074110202190868,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 2,
+          "leaks": 2,
+          "engagements": 6,
+          "engagement_successes": 2,
+          "mean_confirmation_delay_uav_s": 4.922949136278495,
+          "classification_accuracy_after_eo_pct": 95.50561797752809,
+          "position_rmse_m": 6.769512540083876,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.6093465441749535,
+          "classification_accuracy_after_eo_pct": 98.83720930232558,
+          "position_rmse_m": 4.69718859260258,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.40284534213368,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 4.203834123934291,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.100149815432234,
+          "classification_accuracy_after_eo_pct": 98.82352941176471,
+          "position_rmse_m": 6.869321176133314,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.023705041610826,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.370945293559228,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.4107676624484675,
+          "classification_accuracy_after_eo_pct": 98.1981981981982,
+          "position_rmse_m": 4.236453882613881,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.521287249803992,
+          "classification_accuracy_after_eo_pct": 98.88888888888889,
+          "position_rmse_m": 3.7409587304939675,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 1,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.005481284809807,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 5.886201807141608,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 2,
+          "leaks": 3,
+          "engagements": 6,
+          "engagement_successes": 2,
+          "mean_confirmation_delay_uav_s": 5.904531241647947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.5722938430110105,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.454030364624445,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.324407100081495,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.53007924068114,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 4.564404969674623,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.056984603551719,
+          "classification_accuracy_after_eo_pct": 98.71794871794872,
+          "position_rmse_m": 3.700046521973751,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.502827856999584,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 4.608579161949466,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.474243566718057,
+          "classification_accuracy_after_eo_pct": 98.96907216494846,
+          "position_rmse_m": 4.711597258938266,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.951382877801906,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.728860263080403,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.8455208526929905,
+          "classification_accuracy_after_eo_pct": 98.79518072289157,
+          "position_rmse_m": 5.956915184961444,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.5664394040809615,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.0222018054162,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.101288445027461,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 5.022189967887587,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.560307229066933,
+          "classification_accuracy_after_eo_pct": 98.73417721518987,
+          "position_rmse_m": 5.927869733504452,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.897299377413438,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 4.058296355235582,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.006988114931639,
+          "classification_accuracy_after_eo_pct": 98.83720930232558,
+          "position_rmse_m": 5.35799552671749,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.440970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.732724397068879,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.613411793575579,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 3.620509372371756,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.996784550049239,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 4.849376891608487,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 2,
+          "leaks": 2,
+          "engagements": 7,
+          "engagement_successes": 2,
+          "mean_confirmation_delay_uav_s": 5.392632185390395,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.802256868698553,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.03287056935954,
+          "classification_accuracy_after_eo_pct": 97.5609756097561,
+          "position_rmse_m": 3.9655718614411364,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.111893998576294,
+          "classification_accuracy_after_eo_pct": 98.0952380952381,
+          "position_rmse_m": 5.9875800567027335,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 5.59964786272254,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.706538607920372,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 6.075374128774341,
+          "classification_accuracy_after_eo_pct": 90.58823529411765,
+          "position_rmse_m": 3.785255604505632,
+          "false_track_ids": 0
+        }
+      ],
+      "rf_evidence": [
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.188226794475084,
+          "classification_accuracy_after_eo_pct": 98.26086956521739,
+          "position_rmse_m": 7.098243951246806,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 2,
+          "engagements": 7,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.857087092804942,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.527202774006325,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 11.372324524629006,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": 97.75280898876404,
+          "position_rmse_m": 6.998626570880723,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": 98.9247311827957,
+          "position_rmse_m": 6.985185496820255,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.535767662448468,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.073443109834579,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0212872498039913,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.103191486065175,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 6,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.005481284809808,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.233823853876498,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 6.972764657986951,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.954030364624445,
+          "classification_accuracy_after_eo_pct": 98.1981981981982,
+          "position_rmse_m": 6.397507641578156,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.03007924068114,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 6.650504812103966,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.431984603551719,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.170642279783286,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.502827856999584,
+          "classification_accuracy_after_eo_pct": 87.62886597938144,
+          "position_rmse_m": 5.4021282318375246,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0992435667180573,
+          "classification_accuracy_after_eo_pct": 97.67441860465117,
+          "position_rmse_m": 6.814305813606457,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.820058187701642,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.845520852692991,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.1967905106394445,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": 98.83720930232558,
+          "position_rmse_m": 6.494804998893397,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.101288445027462,
+          "classification_accuracy_after_eo_pct": 96.34146341463415,
+          "position_rmse_m": 7.813367129672405,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0603072290669333,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 9.14278076135971,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.3972993774134372,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 7.771707039055161,
+          "false_track_ids": 1
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0069881149316395,
+          "classification_accuracy_after_eo_pct": 96.66666666666667,
+          "position_rmse_m": 6.984148249632734,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.940970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.2564129934204304,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.016407420959859,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": 91.83673469387755,
+          "position_rmse_m": 5.582574191510206,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 7,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.999297929659576,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0328705693595404,
+          "classification_accuracy_after_eo_pct": 97.67441860465117,
+          "position_rmse_m": 12.227693290653335,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.647586085142218,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4746478627225383,
+          "classification_accuracy_after_eo_pct": 98.9010989010989,
+          "position_rmse_m": 8.102573356100264,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.70037412877434,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.36324434869151,
+          "false_track_ids": 0
+        }
+      ],
+      "fixed_q": [
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.188226794475084,
+          "classification_accuracy_after_eo_pct": 98.23008849557522,
+          "position_rmse_m": 6.316659081767911,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 2,
+          "engagements": 7,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.2979491362784947,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 8.652329334552169,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.109346544174954,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.55400686128661,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9028453421336797,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 10.454812033149832,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.600149815432234,
+          "classification_accuracy_after_eo_pct": 97.75280898876404,
+          "position_rmse_m": 7.10333578357147,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.023705041610827,
+          "classification_accuracy_after_eo_pct": 98.9247311827957,
+          "position_rmse_m": 7.2955937436605005,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.535767662448468,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.343673015707489,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0212872498039913,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 5.916211281989806,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 6,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 3.005481284809808,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.884713044078299,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4045312416479474,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 7.395156918327941,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.954030364624445,
+          "classification_accuracy_after_eo_pct": 95.72649572649573,
+          "position_rmse_m": 6.4796081220478,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.03007924068114,
+          "classification_accuracy_after_eo_pct": 98.78048780487805,
+          "position_rmse_m": 6.051684577538584,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.431984603551719,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.191248284645603,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.502827856999584,
+          "classification_accuracy_after_eo_pct": 87.62886597938144,
+          "position_rmse_m": 5.950572815143901,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0992435667180573,
+          "classification_accuracy_after_eo_pct": 97.67441860465117,
+          "position_rmse_m": 6.408451830068328,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.9513828778019056,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.554579722598285,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 2.845520852692991,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.833237626973388,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.5664394040809615,
+          "classification_accuracy_after_eo_pct": 98.83720930232558,
+          "position_rmse_m": 6.5000423073514115,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 4.101288445027462,
+          "classification_accuracy_after_eo_pct": 96.34146341463415,
+          "position_rmse_m": 7.544035741601035,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0603072290669333,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 9.71164554443691,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.3972993774134372,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.299679836207985,
+          "false_track_ids": 1
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 7,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0069881149316395,
+          "classification_accuracy_after_eo_pct": 96.66666666666667,
+          "position_rmse_m": 6.973677187762047,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.940970568236654,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.335085114429953,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.1134117935755787,
+          "classification_accuracy_after_eo_pct": 98.83720930232558,
+          "position_rmse_m": 6.34059937442419,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 6,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.121784550049239,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 6.183995872284303,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 3,
+          "leaks": 1,
+          "engagements": 7,
+          "engagement_successes": 3,
+          "mean_confirmation_delay_uav_s": 2.892632185390396,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 8.205457634287853,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.0328705693595404,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 9.676224791211705,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 5,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.111893998576294,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.703507877893337,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.4746478627225383,
+          "classification_accuracy_after_eo_pct": 98.9010989010989,
+          "position_rmse_m": 8.44152232416417,
+          "false_track_ids": 0
+        },
+        {
+          "neutralized_uav": 4,
+          "leaks": 0,
+          "engagements": 4,
+          "engagement_successes": 4,
+          "mean_confirmation_delay_uav_s": 3.70037412877434,
+          "classification_accuracy_after_eo_pct": 100.0,
+          "position_rmse_m": 7.43082855450623,
+          "false_track_ids": 0
+        }
+      ]
+    }
+  },
+  "allocator_stress": {
+    "trials_total": 1000,
+    "trials_with_feasible_assignment": 1000,
+    "greedy_suboptimal_pct": 27.8,
+    "mean_gain_pct": 4.682098301754641,
+    "median_gain_pct": 0.0,
+    "p90_gain_pct": 17.28659736170741,
+    "max_gain_pct": 86.77967554822524,
+    "seed": 42
+  },
+  "paired": {
+    "tracking": {
+      "full_minus_radar_only": {
+        "position_rmse_m": {
+          "mean_difference": -0.6587250435355649,
+          "half_width_95": 0.20580530751658185,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean_difference": -0.06474004779026644,
+          "half_width_95": 0.08325585447820945,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean_difference": 0.007824726134585092,
+          "half_width_95": 0.01533646322378678,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean_difference": -2.1,
+          "half_width_95": 0.11770321141333191,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean_difference": null,
+          "half_width_95": null,
+          "n": 0
+        },
+        "false_track_ids": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        }
+      },
+      "full_minus_fixed_q": {
+        "position_rmse_m": {
+          "mean_difference": -0.36595088392979275,
+          "half_width_95": 0.06845944456469186,
+          "n": 30
+        },
+        "velocity_rmse_mps": {
+          "mean_difference": -0.14962178631176296,
+          "half_width_95": 0.03145649704476885,
+          "n": 30
+        },
+        "track_continuity_pct": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        }
+      }
+    },
+    "system": {
+      "full_minus_radar_only": {
+        "neutralized_uav": {
+          "mean_difference": 0.1,
+          "half_width_95": 0.2368090554341877,
+          "n": 30
+        },
+        "leaks": {
+          "mean_difference": -0.13333333333333333,
+          "half_width_95": 0.2613333333333333,
+          "n": 30
+        },
+        "engagements": {
+          "mean_difference": -4.433333333333334,
+          "half_width_95": 0.33467875602105485,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean_difference": 0.1,
+          "half_width_95": 0.2368090554341877,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean_difference": -2.0416666666666665,
+          "half_width_95": 0.2182934507751916,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean_difference": null,
+          "half_width_95": null,
+          "n": 0
+        },
+        "position_rmse_m": {
+          "mean_difference": -0.7616469671001166,
+          "half_width_95": 0.6111411928026141,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean_difference": 0.03333333333333333,
+          "half_width_95": 0.06533333333333333,
+          "n": 30
+        }
+      },
+      "full_minus_fixed_q": {
+        "neutralized_uav": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "leaks": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "engagements": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.09397480709113529,
+          "n": 30
+        },
+        "engagement_successes": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "mean_confirmation_delay_uav_s": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        },
+        "classification_accuracy_after_eo_pct": {
+          "mean_difference": -0.16948140092232034,
+          "half_width_95": 0.6009227580698367,
+          "n": 30
+        },
+        "position_rmse_m": {
+          "mean_difference": -0.13385693149203276,
+          "half_width_95": 0.31007617937719817,
+          "n": 30
+        },
+        "false_track_ids": {
+          "mean_difference": 0.0,
+          "half_width_95": 0.0,
+          "n": 30
+        }
+      }
+    }
+  }
+}

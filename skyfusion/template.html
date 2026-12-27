@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="SkyFusion-CUAS：全仿真的反无人机多源融合跟踪与处置资源调度技术 Demo。">
+  <title>SkyFusion-CUAS · 反无人机多源融合与处置决策仿真</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23091222'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2355d6ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%2355d6ff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #060b14;
+      --bg-soft: #091222;
+      --panel: rgba(12, 22, 38, .92);
+      --panel-2: rgba(15, 28, 48, .72);
+      --line: rgba(129, 164, 204, .14);
+      --line-strong: rgba(129, 164, 204, .24);
+      --text: #e9f2fc;
+      --muted: #8196b0;
+      --dim: #526a84;
+      --cyan: #55d6ff;
+      --green: #4de3b0;
+      --amber: #ffc857;
+      --orange: #ff9f5a;
+      --red: #ff6b6b;
+      --violet: #b392ff;
+      --blue: #6fa8ff;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 640px at 58% -12%, rgba(42, 107, 166, .22), transparent 62%),
+        radial-gradient(820px 520px at 102% 106%, rgba(255, 163, 72, .08), transparent 64%),
+        linear-gradient(160deg, #07101d 0%, #050a12 62%, #060c16 100%);
+      overflow: hidden;
+    }
+
+    button { font: inherit; color: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid rgba(85, 214, 255, .72);
+      outline-offset: 2px;
+    }
+
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* ---------------------------------------------------------------- header */
+    .topbar {
+      flex: none;
+      height: 66px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(8, 16, 28, .94), rgba(7, 13, 24, .72));
+      backdrop-filter: blur(16px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 36px; height: 36px; flex: none;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      border: 1px solid rgba(85, 214, 255, .32);
+      background: linear-gradient(145deg, rgba(85, 214, 255, .16), rgba(85, 214, 255, .02));
+      box-shadow: inset 0 0 18px rgba(85, 214, 255, .08);
+    }
+    .brand-title {
+      font-size: 18px; font-weight: 700; letter-spacing: .06em; line-height: 1.1;
+      white-space: nowrap;
+    }
+    .brand-title span { color: var(--cyan); font-weight: 500; }
+    .brand-sub {
+      margin-top: 4px; color: var(--muted); font-size: 11px; letter-spacing: .04em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .scenario-tag {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+      color: var(--muted); font-family: var(--mono); font-size: 10px;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .scenario-tag strong {
+      color: #c6d7ea; font-weight: 500; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .scenario-tag .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); flex: none; }
+
+    .top-badges { display: flex; align-items: center; gap: 8px; flex: none; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 9px; border: 1px solid var(--line);
+      border-radius: 999px; font-family: var(--mono); font-size: 9px;
+      letter-spacing: .1em; white-space: nowrap;
+    }
+    .badge.sim { color: var(--amber); border-color: rgba(255, 200, 87, .26); background: rgba(255, 200, 87, .06); }
+    .badge.syn { color: #91a6bc; background: rgba(129, 164, 204, .04); }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--amber);
+      box-shadow: 0 0 0 3px rgba(255, 200, 87, .12);
+    }
+
+    /* ------------------------------------------------------------- workspace */
+    .workspace {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 360px;
+      gap: 14px;
+      padding: 14px 18px 10px;
+    }
+
+    .sidebar, .center { min-width: 0; min-height: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(129,164,204,.28) transparent; }
+    .center { display: flex; flex-direction: column; gap: 12px; }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(15, 27, 46, .92), rgba(10, 19, 33, .94));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .035);
+    }
+
+    .ph {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px 9px;
+    }
+    .ph h2 {
+      margin: 0; color: #a8bdd4; font-size: 10px; font-weight: 600;
+      letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+    }
+    .ph .sub {
+      color: var(--dim); font-family: var(--mono); font-size: 9px; letter-spacing: .05em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ------------------------------------------------------------------ kpis */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+    .kpi {
+      position: relative; overflow: hidden;
+      min-height: 66px; padding: 10px 12px 9px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: linear-gradient(145deg, rgba(17, 31, 52, .9), rgba(9, 18, 31, .9));
+    }
+    .kpi::before {
+      content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
+      width: 2px; border-radius: 3px; background: var(--accent, var(--cyan)); opacity: .85;
+    }
+    .kpi-label { color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+    .kpi-value {
+      margin-top: 4px; color: var(--text); font-size: 24px; font-weight: 600;
+      line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+    }
+    .kpi-value small { color: var(--dim); font-size: 11px; font-weight: 400; letter-spacing: 0; }
+    .kpi.accent-cyan { --accent: var(--cyan); }
+    .kpi.accent-amber { --accent: var(--amber); }
+    .kpi.accent-green { --accent: var(--green); }
+    .kpi.accent-red { --accent: var(--red); }
+
+    /* ---------------------------------------------------------------- tracks */
+    .tracks-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 160px; }
+    .track-list {
+      margin: 0 8px 8px; padding: 0 2px 0 0; overflow-y: auto; min-height: 0;
+      display: flex; flex-direction: column; gap: 5px;
+      scrollbar-width: thin; scrollbar-color: rgba(129,164,204,.28) transparent;
+    }
+    .track-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 5px 8px;
+      width: 100%; text-align: left; cursor: pointer;
+      padding: 8px 9px 7px; border-radius: 9px;
+      border: 1px solid transparent; background: rgba(129, 164, 204, .035);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .track-row:hover { border-color: var(--line-strong); background: rgba(129, 164, 204, .075); }
+    .track-row.selected {
+      border-color: rgba(85, 214, 255, .3);
+      background: linear-gradient(90deg, rgba(85, 214, 255, .1), rgba(85, 214, 255, .035));
+    }
+    .tr-main { min-width: 0; display: flex; align-items: center; gap: 7px; }
+    .tr-id { font-family: var(--mono); font-size: 12px; color: #e7f4ff; font-weight: 600; letter-spacing: .02em; }
+    .tr-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--dim); }
+    .tr-label { color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tr-score { font-family: var(--mono); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tr-score span { color: var(--dim); font-size: 9px; font-weight: 400; }
+    .tr-bar { grid-column: 1 / -1; height: 2px; border-radius: 4px; background: rgba(129, 164, 204, .11); overflow: hidden; }
+    .tr-bar i { display: block; height: 100%; border-radius: 4px; background: var(--cyan); }
+    .empty-state {
+      padding: 22px 12px; color: var(--dim); font-size: 11px; text-align: center; line-height: 1.7;
+    }
+
+    .final-panel { flex: none; padding-bottom: 11px; }
+    .final-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 2px 14px 0; }
+    .final-item .f-label { color: var(--dim); font-size: 9.5px; letter-spacing: .03em; }
+    .final-item .f-value { margin-top: 2px; color: #dfeefc; font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+    /* ------------------------------------------------------------------- map */
+    .map-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .map-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .legend-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .map-wrap {
+      position: relative; flex: 1 1 auto; min-height: 0;
+      margin: 0 9px 9px; border-radius: 10px; overflow: hidden;
+      border: 1px solid rgba(129, 164, 204, .12);
+      background: #07101c;
+    }
+    #mapCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    .map-overlay {
+      position: absolute; pointer-events: none; color: var(--dim);
+      font-family: var(--mono); font-size: 9px; letter-spacing: .04em;
+    }
+    .map-coord { right: 10px; bottom: 8px; padding: 3px 6px; border-radius: 5px; background: rgba(5, 11, 20, .72); border: 1px solid rgba(129,164,204,.12); }
+    .map-compass { right: 12px; top: 10px; display: flex; align-items: center; gap: 4px; color: var(--muted); }
+    .map-compass b { color: var(--cyan); font-size: 11px; font-weight: 500; }
+    .sensor-legend {
+      left: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: 72%;
+      padding: 4px 7px; border-radius: 6px; background: rgba(5, 11, 20, .72);
+      border: 1px solid rgba(129, 164, 204, .1);
+    }
+    .sensor-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+    /* --------------------------------------------------------------- playback */
+    .playback { flex: none; padding: 10px 14px 11px; }
+    .playback-main { display: flex; align-items: center; gap: 9px; }
+    .play-btn {
+      width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+      border: 1px solid rgba(85, 214, 255, .34); border-radius: 10px;
+      color: #06131f; background: linear-gradient(145deg, #8ce5ff, #4acbf3);
+      cursor: pointer; box-shadow: 0 6px 18px rgba(64, 193, 231, .16);
+    }
+    .play-btn:hover { filter: brightness(1.08); }
+    .play-btn svg { width: 15px; height: 15px; }
+    .icon-btn {
+      width: 30px; height: 30px; flex: none; display: grid; place-items: center;
+      border: 1px solid var(--line); border-radius: 8px; background: rgba(129,164,204,.035);
+      color: var(--muted); cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+    .time-box { display: flex; align-items: baseline; gap: 5px; margin-left: 4px; min-width: 128px; }
+    #timeNow { font-family: var(--mono); font-size: 17px; font-weight: 600; color: #edf7ff; font-variant-numeric: tabular-nums; }
+    #timeTotal { font-family: var(--mono); color: var(--dim); font-size: 10px; }
+    #phasePill {
+      margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap;
+      padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(129,164,204,.03); overflow: hidden; text-overflow: ellipsis;
+    }
+    .speed-group { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; border: 1px solid var(--line); background: rgba(5,10,19,.35); flex: none; }
+    .speed-btn {
+      border: 0; background: transparent; color: var(--dim); padding: 4px 6px; border-radius: 6px;
+      cursor: pointer; font-family: var(--mono); font-size: 9px;
+    }
+    .speed-btn:hover { color: var(--text); }
+    .speed-btn.active { color: #dff7ff; background: rgba(85, 214, 255, .12); }
+    .scrub-wrap { position: relative; margin-top: 9px; padding-top: 6px; }
+    .event-markers { position: absolute; left: 0; right: 0; top: 0; height: 4px; pointer-events: none; }
+    .event-marker { position: absolute; bottom: 0; width: 2px; height: 4px; border-radius: 1px; opacity: .8; transform: translateX(-1px); }
+    #scrub {
+      --p: 0%; display: block; width: 100%; height: 16px; margin: 0; cursor: pointer;
+      -webkit-appearance: none; appearance: none; background: transparent;
+    }
+    #scrub::-webkit-slider-runnable-track {
+      height: 3px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--cyan) 0 var(--p), rgba(129,164,204,.16) var(--p) 100%);
+    }
+    #scrub::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 11px; height: 11px; margin-top: -4px;
+      border-radius: 50%; background: #e4f8ff; border: 2px solid #49c9ef;
+      box-shadow: 0 0 0 4px rgba(85, 214, 255, .1);
+    }
+    #scrub::-moz-range-track { height: 3px; border-radius: 4px; background: rgba(129,164,204,.16); }
+    #scrub::-moz-range-progress { height: 3px; border-radius: 4px; background: var(--cyan); }
+    #scrub::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: #e4f8ff; border: 2px solid #49c9ef; }
+
+    /* ----------------------------------------------------------------- trend */
+    .trend-panel { flex: none; height: 146px; display: flex; flex-direction: column; overflow: hidden; }
+    .trend-panel .ph { padding-bottom: 2px; }
+    .trend-legend { display: flex; gap: 10px; }
+    .trend-legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
+    .trend-legend i { display: inline-block; width: 14px; height: 2px; border-radius: 2px; }
+    .trend-wrap { position: relative; flex: 1; min-height: 0; margin: 0 8px 7px; }
+    #trendCanvas { display: block; width: 100%; height: 100%; }
+
+    /* ---------------------------------------------------------------- detail */
+    .detail-panel { flex: none; padding-bottom: 12px; }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 0 14px; }
+    .detail-id { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 18px; font-weight: 600; color: #eff8ff; }
+    .status-chip { font-family: var(--sans); font-size: 9px; font-weight: 500; padding: 3px 6px; border-radius: 5px; letter-spacing: .04em; }
+    .status-chip.ok { color: var(--green); background: rgba(77, 227, 176, .08); border: 1px solid rgba(77, 227, 176, .2); }
+    .status-chip.warn { color: var(--amber); background: rgba(255, 200, 87, .07); border: 1px solid rgba(255, 200, 87, .18); }
+    .detail-meta { margin-top: 4px; color: var(--dim); font-size: 10px; line-height: 1.5; }
+    .level-pill { padding: 5px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; white-space: nowrap; border: 1px solid var(--lc); color: var(--lc); background: rgba(255,255,255,.025); }
+    .detail-hero { display: flex; align-items: center; gap: 14px; padding: 11px 14px 8px; }
+    .ring-wrap { width: 104px; flex: none; display: flex; flex-direction: column; align-items: center; }
+    .threat-ring {
+      position: relative; width: 94px; height: 94px; border-radius: 50%;
+      background: conic-gradient(var(--ring-color) calc(var(--score) * 1%), rgba(129, 164, 204, .12) 0);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--ring-color) 13%, transparent);
+      display: grid; place-items: center;
+    }
+    .threat-ring::before {
+      content: ""; position: absolute; inset: 7px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 38%, #14243b, #0a1525 74%);
+      border: 1px solid rgba(129,164,204,.12);
+    }
+    .ring-center { position: relative; z-index: 1; text-align: center; line-height: 1; }
+    .ring-score { display: block; font-family: var(--mono); font-size: 27px; font-weight: 600; letter-spacing: -.04em; color: #f4fbff; font-variant-numeric: tabular-nums; }
+    .ring-den { display: block; margin-top: 4px; color: var(--dim); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
+    .ring-caption { margin-top: 6px; color: var(--dim); font-size: 9px; letter-spacing: .06em; white-space: nowrap; }
+    .class-block { flex: 1; min-width: 0; }
+    .class-row { display: grid; grid-template-columns: 36px 1fr 34px; gap: 7px; align-items: center; margin: 5px 0; }
+    .class-name { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .class-track { height: 4px; border-radius: 4px; background: rgba(129, 164, 204, .12); overflow: hidden; }
+    .class-track i { display: block; height: 100%; border-radius: 4px; background: var(--cc); }
+    .class-val { text-align: right; color: var(--muted); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; }
+    .evidence-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 14px 8px; }
+    .ev-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px; border-radius: 5px; background: rgba(129, 164, 204, .05); border: 1px solid rgba(129, 164, 204, .1); color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .ev-chip i { width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
+    .section-label { margin: 0 14px 5px; color: var(--dim); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .factor-list { margin: 0 14px; display: flex; flex-direction: column; gap: 5px; }
+    .factor-row { display: grid; grid-template-columns: 82px 1fr 33px; gap: 7px; align-items: center; }
+    .factor-name { color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .factor-track { height: 3px; border-radius: 4px; background: rgba(129, 164, 204, .11); overflow: hidden; }
+    .factor-track i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, rgba(85,214,255,.55), var(--cyan)); }
+    .factor-val { text-align: right; color: #a8bfd7; font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; }
+    .reasons { margin: 8px 14px 0; padding: 8px 9px 8px 22px; border-radius: 8px; background: rgba(5, 12, 22, .42); border: 1px solid rgba(129,164,204,.08); }
+    .reasons li { color: #91a8c1; font-size: 10px; line-height: 1.55; padding-left: 0; margin: 2px 0; }
+    .reasons li::marker { color: var(--cyan); }
+    .detail-empty { padding: 22px 14px; color: var(--dim); font-size: 11px; line-height: 1.7; }
+    .detail-note { margin: 8px 14px 0; color: var(--dim); font-size: 10px; line-height: 1.6; }
+
+    /* ------------------------------------------------------------- resources */
+    .resource-panel { flex: none; padding-bottom: 9px; }
+    .resource-list { display: flex; flex-direction: column; gap: 6px; padding: 0 11px; }
+    .resource-row { padding: 7px 8px 6px; border-radius: 8px; border: 1px solid rgba(129,164,204,.08); background: rgba(129,164,204,.028); border-left: 2px solid var(--rc); }
+    .resource-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .resource-letter { width: 15px; height: 15px; display: grid; place-items: center; flex: none; border-radius: 4px; color: #06131e; background: var(--rc); font-family: var(--mono); font-size: 9px; font-weight: 700; }
+    .resource-name { color: #bfd0e2; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .resource-state { margin-left: auto; color: var(--dim); font-size: 9px; white-space: nowrap; }
+    .resource-state.active { color: var(--rc); }
+    .resource-state.cooldown { color: var(--amber); }
+    .resource-detail { margin: 3px 0 0 21px; color: var(--dim); font-family: var(--mono); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .resource-bar { height: 2px; margin: 5px 0 0 21px; border-radius: 3px; background: rgba(129,164,204,.1); overflow: hidden; }
+    .resource-bar i { display: block; height: 100%; background: var(--rc); border-radius: 3px; }
+
+    /* ----------------------------------------------------------------- events */
+    .event-panel { flex: 1 1 160px; min-height: 130px; display: flex; flex-direction: column; overflow: hidden; }
+    .event-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 10px; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; scrollbar-color: rgba(129,164,204,.28) transparent; }
+    .event-row { display: grid; grid-template-columns: 28px 1fr; gap: 7px; align-items: start; }
+    .event-time { padding-top: 2px; color: var(--dim); font-family: var(--mono); font-size: 9px; font-variant-numeric: tabular-nums; }
+    .event-body { position: relative; padding-left: 9px; color: #93aac2; font-size: 10px; line-height: 1.45; }
+    .event-body::before { content: ""; position: absolute; left: 0; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--ec, var(--dim)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ec, var(--dim)) 14%, transparent); }
+    .event-row[data-kind="success"] .event-body { color: #a8e4cf; }
+    .event-row[data-kind="failed"] .event-body, .event-row[data-kind="breach"] .event-body { color: #e7b4b4; }
+    .event-row[data-kind="assign"] .event-body { color: #d7c58f; }
+
+    /* ---------------------------------------------------------------- footer */
+    .foot {
+      flex: none; height: 27px; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-top: 1px solid rgba(129, 164, 204, .09);
+      color: var(--dim); font-size: 9px; letter-spacing: .04em; white-space: nowrap;
+    }
+    .foot .pipeline { overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); letter-spacing: .02em; }
+    .foot .pipeline b { color: #91a9c1; font-weight: 400; }
+    .foot .pipeline .sep { color: #35506b; padding: 0 4px; }
+    .foot .disclaimer { font-family: var(--mono); letter-spacing: .02em; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: rgba(129, 164, 204, .22); border-radius: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    @media (max-width: 1240px) {
+      .workspace { grid-template-columns: 268px minmax(0, 1fr) 325px; gap: 10px; padding-left: 12px; padding-right: 12px; }
+      .scenario-tag { display: none; }
+      .factor-row { grid-template-columns: 76px 1fr 31px; }
+    }
+
+    @media (max-width: 980px) {
+      body { overflow: auto; }
+      .app { height: auto; min-height: 100vh; }
+      .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+      .workspace { grid-template-columns: 1fr; padding: 12px; }
+      .sidebar { overflow: visible; }
+      .center { order: -1; }
+      .map-panel { min-height: 480px; }
+      .tracks-panel { min-height: 220px; }
+      .event-panel { min-height: 180px; }
+      .foot { height: auto; padding: 8px 12px; flex-wrap: wrap; white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="7.2" stroke="#55d6ff" stroke-opacity=".55" stroke-width="1.2"/>
+            <circle cx="12" cy="12" r="2.2" fill="#55d6ff"/>
+            <path d="M12 1.8v4.1M12 18.1v4.1M1.8 12h4.1M18.1 12h4.1" stroke="#55d6ff" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M16.8 7.2l2.8-1.1-1.1 2.8" stroke="#ffc857" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SKYFUSION <span>CUAS</span></div>
+          <div class="brand-sub">反无人机 · 多源融合感知与处置决策仿真</div>
+        </div>
+      </div>
+      <div class="scenario-tag">
+        <span class="dot"></span>
+        <strong id="scenarioTag">MULTI-TARGET RAID</strong>
+        <span>·</span>
+        <span>48 s</span>
+        <span>·</span>
+        <span>SYNTHETIC TRUTH + SENSORS</span>
+      </div>
+      <div class="top-badges">
+        <span class="badge sim"><i class="live-dot"></i>SIMULATION ONLY</span>
+        <span class="badge syn">SYNTHETIC DATA</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left">
+        <section class="kpi-grid" aria-label="实时态势指标">
+          <div class="kpi accent-cyan">
+            <div class="kpi-label">确认航迹</div>
+            <div class="kpi-value" id="kpiConfirmed">0</div>
+          </div>
+          <div class="kpi accent-amber">
+            <div class="kpi-label">最高威胁</div>
+            <div class="kpi-value" id="kpiThreat">0<small> / 100</small></div>
+          </div>
+          <div class="kpi accent-green">
+            <div class="kpi-label">已处置目标</div>
+            <div class="kpi-value" id="kpiNeutralized">0<small> / 0</small></div>
+          </div>
+          <div class="kpi accent-red">
+            <div class="kpi-label">保护泄漏</div>
+            <div class="kpi-value" id="kpiLeaks">0</div>
+          </div>
+        </section>
+
+        <section class="panel tracks-panel">
+          <div class="ph">
+            <h2>Fused Tracks</h2>
+            <div class="sub" id="trackCount">0 active</div>
+          </div>
+          <div class="track-list" id="trackList" aria-label="航迹列表"></div>
+        </section>
+
+        <section class="panel final-panel">
+          <div class="ph">
+            <h2>本场终局指标</h2>
+            <div class="sub" id="finalSeed">SEED 0</div>
+          </div>
+          <div class="final-grid">
+            <div class="final-item"><div class="f-label">目标中和</div><div class="f-value" id="finalNeutralized">—</div></div>
+            <div class="final-item"><div class="f-label">平均确认时延</div><div class="f-value" id="finalDelay">—</div></div>
+            <div class="final-item"><div class="f-label">位置 RMSE</div><div class="f-value" id="finalRmse">—</div></div>
+            <div class="final-item"><div class="f-label">EO 证据分类</div><div class="f-value" id="finalClass">—</div></div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="center">
+        <section class="panel map-panel">
+          <div class="ph">
+            <h2>Tactical Situation Map</h2>
+            <div class="map-legend" aria-label="威胁等级图例">
+              <span class="legend-item"><i class="legend-dot" style="background:#57d5ff"></i>低</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ffd166"></i>中</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ff9f5a"></i>高</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ff6b6b"></i>严重</span>
+              <span class="legend-item" style="color:#526a84">◇ 真值</span>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <canvas id="mapCanvas" aria-label="低空态势地图"></canvas>
+            <div class="map-overlay map-compass"><b>N</b><span>↑</span></div>
+            <div class="map-overlay sensor-legend" id="sensorLegend"></div>
+            <div class="map-overlay map-coord" id="coordReadout">X — m · Y — m</div>
+          </div>
+        </section>
+
+        <section class="panel playback">
+          <div class="playback-main">
+            <button class="play-btn" id="playBtn" aria-label="播放" title="播放 / 暂停（空格）"></button>
+            <button class="icon-btn" id="restartBtn" aria-label="从头开始" title="从头开始">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.3 15a7.5 7.5 0 1 0 1.5-7.8L4 10"/></svg>
+            </button>
+            <div class="time-box"><span id="timeNow">T+00.0s</span><span id="timeTotal">/ 48.0 s</span></div>
+            <div id="phasePill">态势回放</div>
+            <div class="speed-group" id="speedGroup" role="group" aria-label="回放速度">
+              <button class="speed-btn" data-speed="0.5">0.5×</button>
+              <button class="speed-btn active" data-speed="1">1×</button>
+              <button class="speed-btn" data-speed="2">2×</button>
+              <button class="speed-btn" data-speed="4">4×</button>
+            </div>
+          </div>
+          <div class="scrub-wrap">
+            <div class="event-markers" id="eventMarkers" aria-hidden="true"></div>
+            <input id="scrub" type="range" min="0" max="48" step="0.05" value="0" aria-label="回放时间轴">
+          </div>
+        </section>
+
+        <section class="panel trend-panel">
+          <div class="ph">
+            <h2>Threat Evolution</h2>
+            <div class="trend-legend">
+              <span><i style="background:#ffc857"></i>最高威胁</span>
+              <span><i style="background:#55d6ff"></i>平均威胁</span>
+            </div>
+          </div>
+          <div class="trend-wrap"><canvas id="trendCanvas" aria-label="威胁评分随时间变化"></canvas></div>
+        </section>
+      </section>
+
+      <aside class="sidebar right">
+        <section class="panel detail-panel">
+          <div class="ph">
+            <h2>Track Inspector</h2>
+            <div class="sub">威胁评分 · 类别后验 · 因子贡献</div>
+          </div>
+          <div id="detailPanel"></div>
+        </section>
+
+        <section class="panel resource-panel">
+          <div class="ph">
+            <h2>Effector Scheduling</h2>
+            <div class="sub">滚动时域 · 最大收益匹配</div>
+          </div>
+          <div class="resource-list" id="resourceList"></div>
+        </section>
+
+        <section class="panel event-panel">
+          <div class="ph">
+            <h2>Decision Log</h2>
+            <div class="sub">事件流</div>
+          </div>
+          <div class="event-list" id="eventList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <div class="pipeline"><b>PIPELINE</b> <span class="sep">/</span> 场景与传感器仿真 <span class="sep">→</span> 数据关联 <span class="sep">→</span> 自适应 EKF <span class="sep">→</span> 可解释威胁评估 <span class="sep">→</span> 资源匹配调度</div>
+      <div class="disclaimer">全合成数据 · 抽象处置模型 · 仅用于方法与工程能力展示</div>
+    </footer>
+  </div>
+
+  <script id="demo-data" type="application/json">__SKYFUSION_DATA__</script>
+  <script>
+  (() => {
+    "use strict";
+
+    const DATA = JSON.parse(document.getElementById("demo-data").textContent);
+    const scenario = DATA.scenario;
+    const frames = DATA.frames;
+    const events = DATA.events || [];
+    const engagements = DATA.engagements || [];
+    const timeline = DATA.threat_timeline || [];
+    const metrics = DATA.metrics || {};
+    const meta = DATA.meta || {};
+    const mapW = scenario.map.width;
+    const mapH = scenario.map.height;
+    const duration = scenario.horizon;
+    const totalUav = metrics.uav_targets || scenario.targets.filter(t => t.is_threat).length;
+
+    const THREAT = {
+      critical: { label: "严重", color: "#ff6b6b" },
+      high: { label: "高危", color: "#ff9f5a" },
+      medium: { label: "中危", color: "#ffd166" },
+      low: { label: "低危", color: "#57d5ff" },
+      unknown: { label: "待定", color: "#7d93ad" }
+    };
+    const CLASS_META = {
+      multirotor: { label: "多旋翼", color: "#57d5ff" },
+      fixed_wing: { label: "固定翼", color: "#b392ff" },
+      bird: { label: "鸟类", color: "#5ee3ae" }
+    };
+    const SENSOR_META = {
+      radar: { label: "雷达", color: "#55d6ff" },
+      rf: { label: "射频", color: "#ffc857" },
+      eo: { label: "光电", color: "#b392ff" }
+    };
+    const EVENT_COLOR = {
+      activate: "#536a82", confirm: "#55d6ff", assign: "#ffc857",
+      success: "#4de3b0", failed: "#ff6b6b", breach: "#ff6b6b"
+    };
+    const FACTOR_LABELS = {
+      proximity: "CPA 逼近度", closing: "径向接近速度", urgency: "时间压力",
+      speed: "速度", altitude: "低空程度", rf: "射频证据", quality: "航迹质量"
+    };
+
+    const $ = id => document.getElementById(id);
+    const resourceById = Object.fromEntries(scenario.resources.map(r => [r.id, r]));
+    const sensorByKind = Object.fromEntries(scenario.sensors.map(s => [s.kind, s]));
+    const eventsForLog = events.filter(e => e.kind !== "activate");
+    const classOf = track => {
+      const probs = track.class_probs || {};
+      return Object.keys(probs).sort((a, b) => probs[b] - probs[a])[0] || "unknown";
+    };
+    const pad2 = n => String(n).padStart(2, "0");
+    const num = (v, digits = 1, fallback = "—") => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n.toFixed(digits) : fallback;
+    };
+    const pct = (v, digits = 0) => Number.isFinite(Number(v)) ? `${Number(v).toFixed(digits)}%` : "—";
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const radius = scenario.asset.radius;
+
+    const state = {
+      t: 0, playing: false, speed: 1, selectedId: null,
+      nearestIndex: -1, dirty: true, selectedDirty: true,
+      lastScene: null, mapView: null
+    };
+
+    // ------------------------------------------------------------ data helpers
+    function nearestIndexAt(t) {
+      let lo = 0, hi = frames.length - 1;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (frames[mid].t <= t) lo = mid; else hi = mid - 1;
+      }
+      return lo;
+    }
+    function defaultTrack(frame) {
+      const confirmed = frame.tracks.filter(t => t.status === "confirmed" && t.threat)
+        .sort((a, b) => b.threat.score - a.threat.score);
+      if (confirmed.length) return confirmed[0].id;
+      if (frame.tracks.length) return frame.tracks.slice().sort((a, b) => a.id - b.id)[0].id;
+      return null;
+    }
+    function interpolateList(a = [], b = [], include = ["x"]) {
+      const bById = new Map(b.map(item => [item.id, item]));
+      const result = [];
+      for (const first of a) {
+        const second = bById.get(first.id);
+        if (!second) {
+          result.push(first);
+          continue;
+        }
+        const item = Object.assign({}, second);
+        for (const key of include) {
+          if (Array.isArray(first[key]) && Array.isArray(second[key])) {
+            item[key] = first[key].map((v, i) => lerp(Number(v), Number(second[key][i]), alphaGlobal));
+          }
+        }
+        result.push(item);
+      }
+      return result;
+    }
+    let alphaGlobal = 0;
+    function interpolatedScene(t) {
+      const i = nearestIndexAt(t);
+      const a = frames[i];
+      const b = frames[Math.min(i + 1, frames.length - 1)];
+      alphaGlobal = b.t > a.t ? clamp((t - a.t) / (b.t - a.t), 0, 1) : 0;
+      return {
+        index: i,
+        truth: interpolateList(a.truth, b.truth, ["x"]).concat(
+          b.truth.filter(x => !a.truth.some(y => y.id === x.id)).map(x => {
+            const copy = Object.assign({}, x);
+            copy._appearing = true;
+            return copy;
+          })
+        ),
+        tracks: interpolateList(a.tracks, b.tracks, ["x"]).concat(
+          b.tracks.filter(x => !a.tracks.some(y => y.id === x.id)).map(x => {
+            const copy = Object.assign({}, x);
+            copy._appearing = true;
+            return copy;
+          })
+        ),
+        nearest: a,
+        next: b
+      };
+    }
+
+    // ------------------------------------------------------------- UI helpers
+    function sensorLegend() {
+      $("sensorLegend").innerHTML = scenario.sensors.map(s => {
+        const m = SENSOR_META[s.kind] || { label: s.kind, color: "#8ea4bd" };
+        return `<span><i class="legend-dot" style="background:${m.color}"></i>${s.id} · ${num(s.scan_period, 1)}s</span>`;
+      }).join("");
+    }
+    function setupStatic() {
+      $("scenarioTag").textContent = `${meta.scenario_title || scenario.title} · ${totalUav} UAV + ${scenario.targets.length - totalUav} BIRD · ${scenario.sensors.length} SENSORS · ${scenario.resources.length} EFFECTORS`;
+      $("finalSeed").textContent = `SEED ${meta.seed ?? scenario.seed}`;
+      $("timeTotal").textContent = `/ ${num(duration, 1)} s`;
+      $("scrub").max = String(duration);
+      sensorLegend();
+
+      $("finalNeutralized").textContent = `${metrics.neutralized_uav ?? 0} / ${metrics.uav_targets ?? totalUav}`;
+      $("finalDelay").textContent = `${num(metrics.mean_confirmation_delay_uav_s, 1)} s`;
+      $("finalRmse").textContent = `${num(metrics.position_rmse_m, 1)} m`;
+      $("finalClass").textContent = pct(metrics.classification_accuracy_after_eo_pct, 1);
+
+      $("eventMarkers").innerHTML = eventsForLog.map(e => {
+        const left = clamp(e.t / duration * 100, 0, 100);
+        return `<i class="event-marker" style="left:${left}%;background:${EVENT_COLOR[e.kind] || "#7d93ad"}"></i>`;
+      }).join("");
+    }
+
+    function setPlayIcon() {
+      const icon = state.playing
+        ? `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.1"/></svg>`
+        : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.7v14.6c0 .8.9 1.3 1.6.9l11.3-7.3c.6-.4.6-1.3 0-1.7L8.6 3.8C7.9 3.4 7 3.9 7 4.7Z"/></svg>`;
+      $("playBtn").innerHTML = icon;
+      $("playBtn").setAttribute("aria-label", state.playing ? "暂停" : "播放");
+    }
+
+    function updateTimeUI() {
+      $("timeNow").textContent = `T+${state.t.toFixed(1).padStart(4, "0")}s`;
+      $("scrub").value = String(state.t);
+      $("scrub").style.setProperty("--p", `${clamp(state.t / duration, 0, 1) * 100}%`);
+    }
+
+    function trackRow(track) {
+      const confirmed = track.status === "confirmed";
+      const threat = track.threat;
+      const level = threat ? THREAT[threat.level] || THREAT.unknown : THREAT.unknown;
+      const score = threat ? Math.round(threat.score) : null;
+      const cls = classOf(track);
+      const clsLabel = CLASS_META[cls]?.label || "未知";
+      const selected = track.id === state.selectedId ? " selected" : "";
+      return `<button class="track-row${selected}" data-track-id="${track.id}" aria-pressed="${selected ? "true" : "false"}">
+        <span class="tr-main">
+          <span class="tr-dot" style="background:${confirmed ? level.color : "#6e8198"}"></span>
+          <span class="tr-id">T${pad2(track.id)}</span>
+          <span class="tr-label">${clsLabel} · ${confirmed ? "确认" : "待确认"}</span>
+        </span>
+        <span class="tr-score" style="color:${score === null ? "#7d93ad" : level.color}">${score === null ? "—" : score}<span>${score === null ? "" : " / 100"}</span></span>
+        <span class="tr-bar"><i style="width:${score === null ? 0 : score}%;background:${level.color}"></i></span>
+      </button>`;
+    }
+
+    function renderTrackList(frame) {
+      const sorted = frame.tracks.slice().sort((a, b) => {
+        const ca = a.status === "confirmed" ? 0 : 1;
+        const cb = b.status === "confirmed" ? 0 : 1;
+        if (ca !== cb) return ca - cb;
+        const sa = a.threat ? a.threat.score : -1;
+        const sb = b.threat ? b.threat.score : -1;
+        if (sb !== sa) return sb - sa;
+        return a.id - b.id;
+      });
+      $("trackCount").textContent = `${frame.stats.confirmed} confirmed · ${frame.tracks.length} total`;
+      $("trackList").innerHTML = sorted.length
+        ? sorted.map(trackRow).join("")
+        : `<div class="empty-state">等待传感器形成第一批航迹…<br>雷达完成多帧关联后，融合航迹会出现在这里。</div>`;
+    }
+
+    function classBars(track) {
+      const probs = track.class_probs || {};
+      return ["multirotor", "fixed_wing", "bird"].map(key => {
+        const value = Number(probs[key] || 0) * 100;
+        const metaCls = CLASS_META[key];
+        return `<div class="class-row">
+          <span class="class-name">${metaCls.label}</span>
+          <span class="class-track"><i style="width:${value.toFixed(1)}%;background:${metaCls.color}"></i></span>
+          <span class="class-val">${value.toFixed(0)}%</span>
+        </div>`;
+      }).join("");
+    }
+
+    function evidenceChips(track) {
+      const chips = [];
+      for (const [key, value] of Object.entries(track.sources || {})) {
+        chips.push(`<span class="ev-chip"><i style="background:#55d6ff"></i>${key} ×${value}</span>`);
+      }
+      if (track.rf_detected) chips.push(`<span class="ev-chip"><i style="background:#ffc857"></i>RF 历史观测</span>`);
+      if (track.coasting) chips.push(`<span class="ev-chip" style="color:#ffcf86"><i style="background:#ffc857"></i>惯性滑行</span>`);
+      return chips.join("") || `<span class="ev-chip">尚无观测证据</span>`;
+    }
+
+    function renderDetail(frame) {
+      const selected = frame.tracks.find(t => t.id === state.selectedId);
+      const panel = $("detailPanel");
+      if (!selected) {
+        panel.innerHTML = `<div class="detail-empty">当前时刻没有可选航迹。<br>播放时间轴，或从左侧航迹列表选择一个目标。</div>`;
+        return;
+      }
+      const threat = selected.threat;
+      const level = threat ? (THREAT[threat.level] || THREAT.unknown) : THREAT.unknown;
+      const score = threat ? threat.score : 0;
+      const cls = classOf(selected);
+      const clsLabel = CLASS_META[cls]?.label || "未知";
+      const sourcesText = Object.keys(selected.sources || {}).join(" / ") || "—";
+      const factorEntries = threat && threat.contributions
+        ? Object.entries(threat.contributions).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
+      const maxFactor = factorEntries.length ? Math.max(...factorEntries.map(x => x[1])) : 1;
+      const reasons = threat && threat.reasons ? threat.reasons : [];
+      let html = `<div class="detail-head">
+        <div>
+          <div class="detail-id">T${pad2(selected.id)}
+            <span class="status-chip ${selected.status === "confirmed" ? "ok" : "warn"}">${selected.status === "confirmed" ? "CONFIRMED" : "TENTATIVE"}</span>
+          </div>
+          <div class="detail-meta">${clsLabel} · 跟踪 ${num(selected.age, 1)} s · 观测 ${selected.hits} 次<br>${sourcesText}${selected.coasting ? " · 滑行" : ""}</div>
+        </div>
+        <span class="level-pill" style="--lc:${level.color}">${threat ? level.label : "待确认"}</span>
+      </div>
+      <div class="detail-hero">
+        <div class="ring-wrap">
+          <div class="threat-ring" style="--ring-color:${threat ? level.color : "#455a72"};--score:${threat ? score : 0}">
+            <div class="ring-center"><span class="ring-score">${threat ? Math.round(score) : "—"}</span><span class="ring-den">/ 100 THREAT</span></div>
+          </div>
+          <div class="ring-caption">${threat ? `UAV 后验 ${Math.round((threat.uav_prob || 0) * 100)}%` : "待确认航迹"}</div>
+        </div>
+        <div class="class-block">${classBars(selected)}</div>
+      </div>
+      <div class="evidence-row">${evidenceChips(selected)}</div>`;
+      if (threat) {
+        html += `<div class="section-label">因子贡献 / points</div>
+          <div class="factor-list">${factorEntries.map(([key, value]) => `
+            <div class="factor-row">
+              <span class="factor-name">${FACTOR_LABELS[key] || key}</span>
+              <span class="factor-track"><i style="width:${Math.max(4, value / maxFactor * 100).toFixed(0)}%"></i></span>
+              <span class="factor-val">${value.toFixed(1)}</span>
+            </div>`).join("")}
+          </div>
+          <ul class="reasons">${reasons.slice(0, 4).map(r => `<li>${r}</li>`).join("")}</ul>`;
+      } else {
+        html += `<div class="detail-note">该航迹尚未通过多帧确认，暂不参与威胁评分与资源调度。继续播放可观察它是否形成稳定航迹。</div>`;
+      }
+      panel.innerHTML = html;
+    }
+
+    function resourceStatus(spec, t) {
+      const candidates = engagements
+        .filter(e => e.resource_id === spec.id && e.t_start <= t + 1e-9 && (e.t_end > t || e.t_completed === null))
+        .sort((a, b) => b.t_start - a.t_start);
+      const active = candidates.find(e => t < e.t_end);
+      if (active) {
+        const phase = t < active.t_end - spec.engage_s ? "准备" : "作用";
+        return {
+          cls: "active", status: `${phase}中`,
+          detail: `→ T${pad2(active.track_id)} · 剩余 ${Math.max(0, active.t_end - t).toFixed(1)} s`,
+          progress: clamp((t - active.t_start) / (active.t_end - active.t_start), 0, 1) * 100
+        };
+      }
+      const cooling = engagements
+        .filter(e => e.resource_id === spec.id && e.t_completed !== null && t >= e.t_completed && t < e.t_completed + spec.cooldown_s)
+        .sort((a, b) => b.t_completed - a.t_completed)[0];
+      if (cooling) {
+        return {
+          cls: "cooldown", status: "冷却中",
+          detail: `上次 T${pad2(cooling.track_id)} · 剩余 ${Math.max(0, cooling.t_completed + spec.cooldown_s - t).toFixed(1)} s`,
+          progress: clamp((t - cooling.t_completed) / spec.cooldown_s, 0, 1) * 100
+        };
+      }
+      return { cls: "", status: "待命", detail: "无分配 · 可被调度", progress: 0 };
+    }
+
+    function renderResources(t) {
+      $("resourceList").innerHTML = scenario.resources.map(spec => {
+        const st = resourceStatus(spec, t);
+        const letter = spec.id.split("-").pop();
+        return `<div class="resource-row" style="--rc:${spec.color}">
+          <div class="resource-top">
+            <span class="resource-letter">${letter}</span>
+            <span class="resource-name">${spec.name}</span>
+            <span class="resource-state ${st.cls}">${st.status}</span>
+          </div>
+          <div class="resource-detail">${st.detail}</div>
+          <div class="resource-bar"><i style="width:${st.progress.toFixed(0)}%"></i></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderEvents(t) {
+      const visible = eventsForLog.filter(e => e.t <= t + 1e-9).sort((a, b) => b.t - a.t).slice(0, 9);
+      $("eventList").innerHTML = visible.length
+        ? visible.map(e => `<div class="event-row" data-kind="${e.kind}" style="--ec:${EVENT_COLOR[e.kind] || "#7d93ad"}">
+            <span class="event-time">${e.t.toFixed(1)}s</span>
+            <span class="event-body">${e.text}</span>
+          </div>`).join("")
+        : `<div class="empty-state">等待事件流…</div>`;
+    }
+
+    function updateHud(frame) {
+      const stats = frame.stats;
+      $("kpiConfirmed").textContent = String(stats.confirmed);
+      $("kpiThreat").innerHTML = `${Math.round(stats.max_threat)}<small> / 100</small>`;
+      const topTrack = frame.tracks.filter(t => t.threat).sort((a, b) => b.threat.score - a.threat.score)[0];
+      $("kpiThreat").style.color = topTrack ? (THREAT[topTrack.threat.level] || THREAT.low).color : "var(--text)";
+      $("kpiNeutralized").innerHTML = `${stats.neutralized}<small> / ${totalUav}</small>`;
+      $("kpiLeaks").textContent = String(stats.leaks);
+      $("kpiLeaks").style.color = stats.leaks > 0 ? "var(--red)" : "var(--text)";
+      if (!frame.tracks.some(t => t.id === state.selectedId)) {
+        state.selectedId = defaultTrack(frame);
+        state.selectedDirty = true;
+      }
+      renderTrackList(frame);
+      renderDetail(frame);
+      renderResources(state.t);
+      renderEvents(state.t);
+      const active = frame.engagements.filter(e => e.phase !== "cooldown" && e.phase !== "idle");
+      const cooling = frame.engagements.filter(e => e.phase === "cooldown").length;
+      $("phasePill").textContent = active.length
+        ? `${active.length} 项处置进行中${cooling ? ` · ${cooling} 项冷却` : ""}`
+        : (cooling ? `${cooling} 项处置冷却中` : (frame.tracks.length ? "态势监视中" : "等待目标出现"));
+    }
+
+    // --------------------------------------------------------------- map draw
+    function roundRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+    function pill(c, text, x, y, color, options = {}) {
+      const font = options.font || "600 9px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      c.font = font;
+      const w = c.measureText(text).width + 10;
+      const h = 17;
+      const alignRight = options.alignRight === true;
+      const px = alignRight ? x - w : x;
+      roundRectPath(c, px, y, w, h, 5);
+      c.fillStyle = options.bg || "rgba(6, 12, 22, .86)";
+      c.fill();
+      c.strokeStyle = options.border || "rgba(129,164,204,.18)";
+      c.lineWidth = .7;
+      c.stroke();
+      c.fillStyle = color || "#dcebf9";
+      c.textBaseline = "middle";
+      c.textAlign = "left";
+      c.fillText(text, px + 5, y + h / 2 + .5);
+      return w;
+    }
+
+    function drawMap(scene) {
+      const canvas = $("mapCanvas");
+      const c = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr), targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW; canvas.height = targetH;
+      }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, rect.width, rect.height);
+      const W = rect.width, H = rect.height;
+      const pad = { l: 39, r: 14, t: 12, b: 25 };
+      const availW = W - pad.l - pad.r, availH = H - pad.t - pad.b;
+      const s = Math.min(availW / mapW, availH / mapH);
+      const ox = pad.l + (availW - mapW * s) / 2;
+      const oy = pad.t + (availH - mapH * s) / 2;
+      const mapRect = { x: ox, y: oy, w: mapW * s, h: mapH * s };
+      const toScreen = (x, y) => [ox + x * s, oy + (mapH - y) * s];
+      state.mapView = { s, ox, oy, mapRect, toScreen };
+
+      // ---- map background + grid (clipped)
+      c.save();
+      roundRectPath(c, mapRect.x, mapRect.y, mapRect.w, mapRect.h, 7);
+      c.clip();
+      const bg = c.createLinearGradient(mapRect.x, mapRect.y, mapRect.x + mapRect.w, mapRect.y + mapRect.h);
+      bg.addColorStop(0, "rgba(10, 24, 41, .96)");
+      bg.addColorStop(.55, "rgba(8, 18, 32, .98)");
+      bg.addColorStop(1, "rgba(7, 15, 27, .98)");
+      c.fillStyle = bg;
+      c.fillRect(mapRect.x, mapRect.y, mapRect.w, mapRect.h);
+      c.strokeStyle = "rgba(111, 168, 255, .075)";
+      c.lineWidth = .7;
+      for (let x = 0; x <= mapW; x += 200) {
+        const [px] = toScreen(x, 0);
+        c.beginPath(); c.moveTo(px, mapRect.y); c.lineTo(px, mapRect.y + mapRect.h); c.stroke();
+      }
+      for (let y = 0; y <= mapH; y += 200) {
+        const [, py] = toScreen(0, y);
+        c.beginPath(); c.moveTo(mapRect.x, py); c.lineTo(mapRect.x + mapRect.w, py); c.stroke();
+      }
+
+      // ---- sensor coverage
+      for (const sensor of scenario.sensors) {
+        const [sx, sy] = toScreen(sensor.position[0], sensor.position[1]);
+        const rr = sensor.max_range * s;
+        if (sensor.kind === "radar") {
+          const g = c.createRadialGradient(sx, sy, 0, sx, sy, rr);
+          g.addColorStop(0, "rgba(85, 214, 255, .055)");
+          g.addColorStop(1, "rgba(85, 214, 255, .008)");
+          c.fillStyle = g;
+          c.beginPath(); c.arc(sx, sy, rr, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "rgba(85, 214, 255, .18)";
+          c.setLineDash([3, 6]);
+          c.lineWidth = 1;
+          c.beginPath(); c.arc(sx, sy, rr, 0, Math.PI * 2); c.stroke();
+          c.setLineDash([]);
+          // rotating sweep
+          const sweep = -(state.t / sensor.scan_period) * Math.PI * 2;
+          c.beginPath(); c.moveTo(sx, sy); c.arc(sx, sy, rr, sweep, sweep + .26); c.closePath();
+          c.fillStyle = "rgba(85, 214, 255, .035)"; c.fill();
+          c.strokeStyle = "rgba(85, 214, 255, .12)"; c.lineWidth = 1;
+          c.beginPath(); c.moveTo(sx, sy);
+          c.lineTo(sx + Math.cos(sweep) * rr, sy + Math.sin(sweep) * rr); c.stroke();
+        } else if (sensor.kind === "rf") {
+          const half = (sensor.fov_half_deg || 90) * Math.PI / 180;
+          const base = (sensor.boresight_az_deg || 0) * Math.PI / 180;
+          c.beginPath(); c.moveTo(sx, sy);
+          c.arc(sx, sy, rr, -(base + half), -(base - half));
+          c.closePath();
+          c.fillStyle = "rgba(255, 200, 87, .025)"; c.fill();
+          c.strokeStyle = "rgba(255, 200, 87, .16)"; c.setLineDash([3, 6]); c.lineWidth = 1; c.stroke();
+          c.setLineDash([]);
+        } else {
+          c.beginPath(); c.arc(sx, sy, rr, 0, Math.PI * 2);
+          c.strokeStyle = "rgba(179, 146, 255, .12)"; c.setLineDash([2, 7]); c.lineWidth = 1; c.stroke();
+          c.setLineDash([]);
+        }
+      }
+
+      // ---- EO gimbal cue to the highest-threat confirmed track
+      const eo = sensorByKind.eo;
+      const best = scene.nearest.tracks.filter(t => t.status === "confirmed" && t.threat)
+        .sort((a, b) => b.threat.score - a.threat.score)[0];
+      if (eo && best) {
+        const [ex, ey] = toScreen(eo.position[0], eo.position[1]);
+        const [tx, ty] = toScreen(best.x[0], best.x[1]);
+        c.beginPath(); c.moveTo(ex, ey); c.lineTo(tx, ty);
+        c.strokeStyle = "rgba(179, 146, 255, .2)"; c.lineWidth = 1; c.setLineDash([2, 6]); c.stroke(); c.setLineDash([]);
+      }
+
+      // ---- protected zone
+      const [ax, ay] = toScreen(scenario.asset.center[0], scenario.asset.center[1]);
+      const pr = radius * s;
+      const pg = c.createRadialGradient(ax, ay, 0, ax, ay, pr);
+      pg.addColorStop(0, "rgba(255, 200, 87, .16)");
+      pg.addColorStop(.7, "rgba(255, 200, 87, .055)");
+      pg.addColorStop(1, "rgba(255, 200, 87, .015)");
+      c.fillStyle = pg;
+      c.beginPath(); c.arc(ax, ay, pr, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(255, 200, 87, .52)"; c.lineWidth = 1.2; c.setLineDash([5, 5]);
+      c.beginPath(); c.arc(ax, ay, pr, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+      // asset hexagon
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = Math.PI / 6 + i * Math.PI / 3;
+        const px = ax + Math.cos(ang) * 9, py = ay + Math.sin(ang) * 9;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath(); c.fillStyle = "rgba(255, 200, 87, .17)"; c.fill();
+      c.strokeStyle = "#ffc857"; c.lineWidth = 1.3; c.stroke();
+      c.beginPath(); c.arc(ax, ay, 2.2, 0, Math.PI * 2); c.fillStyle = "#ffe4a6"; c.fill();
+      c.font = "600 9px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      c.fillStyle = "rgba(255, 200, 87, .75)";
+      c.textAlign = "center"; c.textBaseline = "bottom";
+      c.fillText("PROTECTED ASSET · R=150m", ax, ay - pr - 5);
+
+      // ---- truth markers (subtle, hollow)
+      for (const truth of scene.truth) {
+        if (truth._appearing) continue;
+        const [tx, ty] = toScreen(truth.x[0], truth.x[1]);
+        c.save();
+        c.translate(tx, ty); c.rotate(Math.PI / 4);
+        c.strokeStyle = truth.threat ? "rgba(207, 224, 244, .64)" : "rgba(94, 227, 174, .6)";
+        c.fillStyle = "rgba(7, 16, 29, .65)"; c.lineWidth = 1;
+        c.beginPath(); c.rect(-3.2, -3.2, 6.4, 6.4); c.fill(); c.stroke();
+        c.restore();
+        c.font = "9px " + getComputedStyle(document.body).getPropertyValue("--mono");
+        c.fillStyle = "rgba(139, 159, 182, .7)"; c.textAlign = "left"; c.textBaseline = "middle";
+        c.fillText(truth.callsign, tx + 9, ty + 12);
+      }
+
+      // ---- track history trails
+      const start = Math.max(0, scene.index - 24);
+      for (const track of scene.tracks) {
+        if (track._appearing) continue;
+        const pts = [];
+        for (let j = start; j <= scene.index; j++) {
+          const found = frames[j].tracks.find(t => t.id === track.id);
+          if (found) pts.push(toScreen(found.x[0], found.x[1]));
+        }
+        if (pts.length < 2) continue;
+        const isSel = track.id === state.selectedId;
+        c.beginPath();
+        pts.forEach((p, i) => i === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1]));
+        c.strokeStyle = isSel ? "rgba(85, 214, 255, .45)" : "rgba(111, 153, 190, .15)";
+        c.lineWidth = isSel ? 1.4 : .9; c.stroke();
+      }
+
+      // ---- active engagement lines
+      for (const eng of scene.nearest.engagements) {
+        if (eng.phase === "cooldown" || eng.phase === "idle" || eng.track_id === null) continue;
+        const spec = resourceById[eng.resource_id];
+        const track = scene.tracks.find(t => t.id === eng.track_id);
+        if (!spec || !track) continue;
+        const [tx, ty] = toScreen(track.x[0], track.x[1]);
+        c.beginPath(); c.moveTo(ax, ay); c.lineTo(tx, ty);
+        c.strokeStyle = spec.color + "66"; c.lineWidth = 1; c.setLineDash([3, 5]); c.stroke(); c.setLineDash([]);
+        c.beginPath(); c.arc(tx, ty, 14, 0, Math.PI * 2);
+        c.strokeStyle = spec.color + "66"; c.lineWidth = 1.2; c.stroke();
+        const letter = spec.id.split("-").pop();
+        pill(c, letter, tx - 7, ty - 29, "#06121e", { bg: spec.color, border: spec.color, font: "700 9px " + getComputedStyle(document.body).getPropertyValue("--mono") });
+      }
+
+      // ---- covariance ellipses
+      for (const track of scene.tracks) {
+        if (track.status !== "confirmed" || !Array.isArray(track.cov2)) continue;
+        const cov = track.cov2;
+        const a = Number(cov[0]), b = Number(cov[1]), d = Number(cov[2]);
+        if (!(a > 0 && d > 0)) continue;
+        const [tx, ty] = toScreen(track.x[0], track.x[1]);
+        const trace = a + d, det = Math.sqrt(Math.max(0, ((a - d) / 2) ** 2 + b * b));
+        const l1 = Math.max(trace / 2 + det, 1e-6), l2 = Math.max(trace / 2 - det, 1e-6);
+        const theta = .5 * Math.atan2(2 * b, a - d);
+        const selected = track.id === state.selectedId;
+        c.beginPath();
+        c.ellipse(tx, ty, Math.sqrt(l1) * s * 2.1, Math.sqrt(l2) * s * 2.1, -theta, 0, Math.PI * 2);
+        const lv = track.threat ? THREAT[track.threat.level] || THREAT.unknown : THREAT.unknown;
+        c.fillStyle = selected ? "rgba(85, 214, 255, .085)" : "rgba(129, 164, 204, .035)";
+        c.fill();
+        c.strokeStyle = selected ? "rgba(85, 214, 255, .46)" : "rgba(129, 164, 204, .15)";
+        c.lineWidth = selected ? 1.1 : .8; c.stroke();
+      }
+
+      // ---- fused tracks
+      const ordered = scene.tracks.slice().sort((a, b) => (a.id === state.selectedId ? 1 : 0) - (b.id === state.selectedId ? 1 : 0));
+      for (const track of ordered) {
+        if (track._appearing) continue;
+        const [tx, ty] = toScreen(track.x[0], track.x[1]);
+        const confirmed = track.status === "confirmed";
+        const lv = track.threat ? THREAT[track.threat.level] || THREAT.unknown : THREAT.unknown;
+        const color = confirmed ? lv.color : "#7d93ad";
+        const selected = track.id === state.selectedId;
+        if (selected && confirmed) {
+          const pulse = .5 + .5 * Math.sin(performance.now() / 420);
+          c.beginPath(); c.arc(tx, ty, 14 + pulse * 3, 0, Math.PI * 2);
+          c.strokeStyle = `rgba(85, 214, 255, ${.18 + pulse * .18})`; c.lineWidth = 1; c.stroke();
+        }
+        // velocity vector
+        c.beginPath(); c.moveTo(tx, ty);
+        const vx = toScreen(track.x[0] + track.x[3] * 2.2, track.x[1] + track.x[4] * 2.2);
+        c.lineTo(vx[0], vx[1]);
+        c.strokeStyle = color + (selected ? "77" : "33"); c.lineWidth = 1; c.stroke();
+        if (confirmed) {
+          c.beginPath(); c.arc(tx, ty, selected ? 6.2 : 4.8, 0, Math.PI * 2);
+          c.fillStyle = color; c.fill();
+          c.strokeStyle = "rgba(6, 13, 23, .95)"; c.lineWidth = 1.8; c.stroke();
+        } else {
+          c.beginPath(); c.arc(tx, ty, 3.5, 0, Math.PI * 2);
+          c.fillStyle = "rgba(7, 16, 29, .9)"; c.fill();
+          c.strokeStyle = "#7388a0"; c.lineWidth = 1; c.stroke();
+        }
+        const label = confirmed && track.threat
+          ? `T${pad2(track.id)}  ${Math.round(track.threat.score)}`
+          : `T${pad2(track.id)}  ?`;
+        // keep labels inside the map
+        const labelW = label.length * 5.5 + 12;
+        const lx = clamp(tx + 10, mapRect.x + 2, mapRect.x + mapRect.w - labelW - 2);
+        const ly = clamp(ty - 27, mapRect.y + 2, mapRect.y + mapRect.h - 20);
+        pill(c, label, lx, ly, color, {
+          border: selected ? "rgba(85, 214, 255, .65)" : "rgba(129, 164, 204, .22)",
+          bg: "rgba(6, 13, 23, .9)",
+          font: "600 9px " + getComputedStyle(document.body).getPropertyValue("--mono")
+        });
+      }
+
+      // ---- sensor markers (drawn late so they stay visible)
+      for (const sensor of scenario.sensors) {
+        const metaS = SENSOR_META[sensor.kind] || { color: "#9fb5cd" };
+        const [px, py] = toScreen(sensor.position[0], sensor.position[1]);
+        c.save();
+        c.translate(px, py);
+        c.strokeStyle = metaS.color; c.fillStyle = "rgba(6, 13, 23, .85)"; c.lineWidth = 1.2;
+        if (sensor.kind === "radar") {
+          c.beginPath(); c.arc(0, 0, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.arc(0, 0, 7.5, .35, 1.35); c.stroke();
+        } else if (sensor.kind === "rf") {
+          c.beginPath();
+          for (let i = 0; i < 3; i++) {
+            const ang = -Math.PI / 2 + i * Math.PI * 2 / 3;
+            const x = Math.cos(ang) * 5.5, y = Math.sin(ang) * 5.5;
+            if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.closePath(); c.fill(); c.stroke();
+        } else {
+          c.rotate(Math.PI / 4);
+          c.beginPath(); c.rect(-3.5, -3.5, 7, 7); c.fill(); c.stroke();
+        }
+        c.restore();
+        c.font = "9px " + getComputedStyle(document.body).getPropertyValue("--mono");
+        c.fillStyle = metaS.color + "cc"; c.textAlign = "left"; c.textBaseline = "bottom";
+        c.fillText(sensor.id, px + 9, py - 6);
+      }
+
+      // ---- map labels outside the clip, then the map frame
+      c.restore();
+      roundRectPath(c, mapRect.x, mapRect.y, mapRect.w, mapRect.h, 7);
+      c.strokeStyle = "rgba(129, 164, 204, .2)"; c.lineWidth = 1; c.stroke();
+      c.font = "9px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      c.fillStyle = "#526a84"; c.textBaseline = "top"; c.textAlign = "center";
+      for (let x = 0; x <= mapW; x += 400) {
+        const [px] = toScreen(x, 0);
+        c.fillText(`${x}`, px, mapRect.y + mapRect.h + 7);
+      }
+      c.textAlign = "right"; c.textBaseline = "middle";
+      for (let y = 0; y <= mapH; y += 400) {
+        const [, py] = toScreen(0, y);
+        c.fillText(`${y}`, mapRect.x - 8, py);
+      }
+      c.save();
+      c.translate(13, mapRect.y + 12);
+      c.fillStyle = "#526a84"; c.font = "8px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      c.textAlign = "left"; c.textBaseline = "top";
+      c.fillText("LOCAL ENU / m", 0, 0);
+      c.restore();
+    }
+
+    // ------------------------------------------------------------- trend chart
+    function drawTrend() {
+      const canvas = $("trendCanvas");
+      const c = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+      if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, rect.width, rect.height);
+      const W = rect.width, H = rect.height;
+      const pad = { l: 27, r: 10, t: 9, b: 17 };
+      const xOf = t => pad.l + (t / duration) * (W - pad.l - pad.r);
+      const yOf = v => pad.t + (1 - v / 100) * (H - pad.t - pad.b);
+      c.font = "8px " + getComputedStyle(document.body).getPropertyValue("--mono");
+      c.textAlign = "right"; c.textBaseline = "middle";
+      for (const v of [0, 50, 100]) {
+        const y = yOf(v);
+        c.strokeStyle = "rgba(129, 164, 204, .09)"; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(pad.l, y); c.lineTo(W - pad.r, y); c.stroke();
+        c.fillStyle = "#526a84"; c.fillText(String(v), pad.l - 6, y);
+      }
+      c.textAlign = "center"; c.textBaseline = "top";
+      for (const t of [0, 12, 24, 36, duration]) {
+        c.fillStyle = "#526a84"; c.fillText(`${t}s`, xOf(t), H - pad.b + 5);
+      }
+
+      const currentT = state.t;
+      const clipT = timeline.filter(p => p.t <= currentT);
+      const drawSeries = (key, color, width, fill) => {
+        if (!clipT.length) return;
+        c.beginPath();
+        clipT.forEach((p, i) => {
+          const x = xOf(p.t), y = yOf(p[key]);
+          if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        });
+        c.strokeStyle = color; c.lineWidth = width; c.lineJoin = "round"; c.lineCap = "round";
+        c.stroke();
+        if (fill) {
+          c.lineTo(xOf(clipT[clipT.length - 1].t), yOf(0));
+          c.lineTo(xOf(clipT[0].t), yOf(0));
+          c.closePath();
+          const grad = c.createLinearGradient(0, pad.t, 0, yOf(0));
+          grad.addColorStop(0, fill); grad.addColorStop(1, "rgba(255, 200, 87, 0)");
+          c.fillStyle = grad; c.fill();
+        }
+      };
+      drawSeries("max", "rgba(255, 200, 87, .9)", 1.6, "rgba(255, 200, 87, .14)");
+      drawSeries("mean", "rgba(85, 214, 255, .75)", 1.2, null);
+      // latest values
+      if (clipT.length) {
+        const last = clipT[clipT.length - 1];
+        c.beginPath(); c.arc(xOf(last.t), yOf(last.max), 2.6, 0, Math.PI * 2);
+        c.fillStyle = "#ffc857"; c.fill();
+        c.beginPath(); c.arc(xOf(last.t), yOf(last.mean), 2.2, 0, Math.PI * 2);
+        c.fillStyle = "#55d6ff"; c.fill();
+      }
+      // cursor
+      if (currentT > 0 && currentT < duration) {
+        const x = xOf(currentT);
+        c.strokeStyle = "rgba(255, 255, 255, .28)"; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(x, pad.t); c.lineTo(x, H - pad.b); c.stroke();
+      }
+    }
+
+    // ------------------------------------------------------------- interaction
+    function pickTrackAt(clientX, clientY) {
+      if (!state.lastScene || !state.mapView) return;
+      const canvas = $("mapCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left, my = clientY - rect.top;
+      let best = null, bestDist = 18;
+      for (const track of state.lastScene.tracks) {
+        if (track._appearing) continue;
+        const [tx, ty] = state.mapView.toScreen(track.x[0], track.x[1]);
+        const d = Math.hypot(mx - tx, my - ty);
+        if (d < bestDist) { best = track; bestDist = d; }
+      }
+      if (best) {
+        state.selectedId = best.id;
+        state.selectedDirty = true;
+        state.dirty = true;
+      }
+    }
+
+    function initUi() {
+      setupStatic();
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = Number(params.get("t"));
+      state.t = Number.isFinite(fromUrl) && params.has("t")
+        ? clamp(fromUrl, 0, duration)
+        : clamp(Number(meta.preview_t ?? 18), 0, duration);
+      state.playing = params.get("autoplay") === "1" && state.t < duration;
+      state.speed = 1;
+      setPlayIcon();
+      updateTimeUI();
+      $("mapCanvas").addEventListener("click", e => pickTrackAt(e.clientX, e.clientY));
+      $("mapCanvas").addEventListener("mousemove", e => {
+        if (!state.mapView) return;
+        const rect = $("mapCanvas").getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const { ox, oy, s, mapRect } = state.mapView;
+        if (mx < mapRect.x || mx > mapRect.x + mapRect.w || my < mapRect.y || my > mapRect.y + mapRect.h) {
+          $("coordReadout").textContent = "X — m · Y — m";
+          return;
+        }
+        const wx = (mx - ox) / s, wy = mapH - (my - oy) / s;
+        $("coordReadout").textContent = `X ${Math.round(wx)} m · Y ${Math.round(wy)} m`;
+      });
+      $("mapCanvas").addEventListener("mouseleave", () => { $("coordReadout").textContent = "X — m · Y — m"; });
+      $("trackList").addEventListener("click", e => {
+        const row = e.target.closest("[data-track-id]");
+        if (!row) return;
+        state.selectedId = Number(row.dataset.trackId);
+        state.selectedDirty = true;
+        state.dirty = true;
+      });
+      $("playBtn").addEventListener("click", togglePlay);
+      $("restartBtn").addEventListener("click", () => {
+        state.t = 0;
+        state.playing = true;
+        state.nearestIndex = -1;
+        state.selectedId = null;
+        setPlayIcon(); state.dirty = true;
+      });
+      $("scrub").addEventListener("input", e => {
+        state.t = clamp(Number(e.target.value), 0, duration);
+        state.playing = false;
+        state.nearestIndex = -1;
+        setPlayIcon(); state.dirty = true;
+      });
+      $("speedGroup").addEventListener("click", e => {
+        const btn = e.target.closest("[data-speed]");
+        if (!btn) return;
+        state.speed = Number(btn.dataset.speed);
+        document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b === btn));
+      });
+      window.addEventListener("keydown", e => {
+        if (e.code === "Space" && !["INPUT", "BUTTON", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+          e.preventDefault(); togglePlay();
+        }
+      });
+      const ro = new ResizeObserver(() => { state.dirty = true; });
+      ro.observe(document.querySelector(".map-wrap"));
+      ro.observe(document.querySelector(".trend-wrap"));
+      state.dirty = true;
+    }
+
+    function togglePlay() {
+      if (state.t >= duration - 1e-6) state.t = 0;
+      state.playing = !state.playing;
+      state.nearestIndex = -1;
+      setPlayIcon();
+      state.dirty = true;
+    }
+
+    let lastTs = 0;
+    function tick(ts) {
+      const elapsed = lastTs ? Math.min((ts - lastTs) / 1000, .12) : 0;
+      lastTs = ts;
+      if (state.playing) {
+        state.t = Math.min(duration, state.t + elapsed * state.speed);
+        state.dirty = true;
+        if (state.t >= duration) {
+          state.playing = false;
+          setPlayIcon();
+        }
+      }
+      if (state.dirty) {
+        state.dirty = false;
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function render() {
+      const scene = interpolatedScene(state.t);
+      state.lastScene = scene;
+      const frame = scene.nearest;
+      let hudNeeded = false;
+      if (scene.index !== state.nearestIndex) {
+        state.nearestIndex = scene.index;
+        if (!frame.tracks.some(t => t.id === state.selectedId)) {
+          state.selectedId = defaultTrack(frame);
+        }
+        state.selectedDirty = true;
+        hudNeeded = true;
+      }
+      if (state.selectedDirty) {
+        hudNeeded = true;
+        state.selectedDirty = false;
+      }
+      if (hudNeeded) updateHud(frame);
+      drawMap(scene);
+      drawTrend();
+      updateTimeUI();
+    }
+
+    initUi();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
